@@ -1,8 +1,88 @@
 Host *
-    ServerAliveInterval 60
-    ServerAliveCountMax 10
+    ServerAliveInterval 15
+    ServerAliveCountMax 3
     TCPKeepAlive yes
     ForwardX11 yes
     ForwardX11Trusted yes
     ForwardAgent yes
     XAuthLocation /opt/X11/bin/xauth
+    AddKeysToAgent yes
+    UseKeychain yes
+    IdentityFile ~/.ssh/id_ed25519
+
+Host dcc-cpu
+    User ukh
+    ProxyCommand ssh -o StrictHostKeyChecking=accept-new %r@dcc-login.oit.duke.edu bash /usr/local/bin/dcc-ssh-proxy.sh
+    StrictHostKeyChecking accept-new
+    ServerAliveInterval 30
+
+Host dcc-gpu
+    User ukh
+    ProxyCommand ssh -o StrictHostKeyChecking=accept-new %r@dcc-login.oit.duke.edu bash /usr/local/bin/dcc-ssh-proxy.sh --name gpu --partition gpu-common,scavenger-gpu --gres gpu:1
+    StrictHostKeyChecking accept-new
+    ServerAliveInterval 30
+
+Host dcc-h200
+    User ukh
+    ProxyCommand ssh -o StrictHostKeyChecking=accept-new %r@dcc-login.oit.duke.edu bash /usr/local/bin/dcc-ssh-proxy.sh --name h200 --partition scavenger-h200 --account scavenger-h200 --gres gpu:h200:1 --mem 128G
+    StrictHostKeyChecking accept-new
+    ServerAliveInterval 30
+
+Host dcc-agent
+    User ukh
+    ProxyCommand ssh -o StrictHostKeyChecking=accept-new %r@dcc-login.oit.duke.edu bash /usr/local/bin/dcc-ssh-proxy.sh --name agent
+    StrictHostKeyChecking accept-new
+    ServerAliveInterval 30
+    ControlMaster auto
+    ControlPersist 30m
+    ControlPath ~/.ssh/sockets/%r@%h-%p
+
+Host dcc-agent-gpu
+    User ukh
+    ProxyCommand ssh -o StrictHostKeyChecking=accept-new %r@dcc-login.oit.duke.edu bash /usr/local/bin/dcc-ssh-proxy.sh --name agent-gpu --partition gpu-common,scavenger-gpu --gres gpu:1
+    StrictHostKeyChecking accept-new
+    ServerAliveInterval 30
+    ControlMaster auto
+    ControlPersist 30m
+    ControlPath ~/.ssh/sockets/%r@%h-%p
+
+Host ncshare-cpu
+    User uherathmudiyanselage1
+    ProxyCommand ssh -o StrictHostKeyChecking=accept-new %r@login.ncshare.org bash /usr/local/bin/ncshare-ssh-proxy.sh
+    StrictHostKeyChecking accept-new
+    UserKnownHostsFile /dev/null
+    ServerAliveInterval 30
+
+Host ncshare-gpu
+    User uherathmudiyanselage1
+    ProxyCommand ssh -o StrictHostKeyChecking=accept-new %r@login.ncshare.org bash /usr/local/bin/ncshare-ssh-proxy.sh --name gpu --partition gpu,interactive-gpu --gres gpu:h200:1 --time 1:00:00
+    StrictHostKeyChecking accept-new
+    UserKnownHostsFile /dev/null
+    ServerAliveInterval 30
+
+Host ncshare-gpu-hp
+    User uherathmudiyanselage1
+    ProxyCommand ssh -o StrictHostKeyChecking=accept-new %r@login.ncshare.org bash /usr/local/bin/ncshare-ssh-proxy.sh --name gpu-hp --partition gpu-hp --gres gpu:h200:1 --mem 128G --qos duke_h200_hp
+    StrictHostKeyChecking accept-new
+    UserKnownHostsFile /dev/null
+    ServerAliveInterval 30
+
+Host ncshare-agent
+    User uherathmudiyanselage1
+    ProxyCommand ssh -o StrictHostKeyChecking=accept-new %r@login.ncshare.org bash /usr/local/bin/ncshare-ssh-proxy.sh --name agent
+    StrictHostKeyChecking accept-new
+    UserKnownHostsFile /dev/null
+    ServerAliveInterval 30
+    ControlMaster auto
+    ControlPersist 30m
+    ControlPath ~/.ssh/sockets/%r@%h-%p
+
+Host ncshare-agent-gpu
+    User uherathmudiyanselage1
+    ProxyCommand ssh -o StrictHostKeyChecking=accept-new %r@login.ncshare.org bash /usr/local/bin/ncshare-ssh-proxy.sh --name agent-gpu --partition gpu,interactive-gpu --gres gpu:h200:1 --time 1:00:00
+    StrictHostKeyChecking accept-new
+    UserKnownHostsFile /dev/null
+    ServerAliveInterval 30
+    ControlMaster auto
+    ControlPersist 30m
+    ControlPath ~/.ssh/sockets/%r@%h-%p

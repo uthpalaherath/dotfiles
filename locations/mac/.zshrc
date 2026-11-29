@@ -174,9 +174,6 @@ export PATH="/Users/ukh/git/MatSciScripts/:$PATH"
 export PYTHONPATH="/Users/ukh/dotfiles/configs/matplotlib/:$PYTHONPATH"
 export MPLCONFIGDIR="/Users/ukh/dotfiles/configs/matplotlib/"
 
-# System library
-export DYLD_LIBRARY_PATH="/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk/usr/lib/:$DYLD_LIBRARY_PATH"
-
 # FHI-aims
 export PATH="/Users/ukh/apps/FHIaims/bin/:$PATH"
 export PATH="/Users/ukh/apps/FHIaims/utilities/:$PATH"
@@ -247,7 +244,7 @@ alias ncshare="ssh -Y uherathmudiyanselage1@login.ncshare.org"
 
 # Mounting drives
 alias mount_bridges2="umount ~/HPC/bridges2; sshfs -o allow_other,defer_permissions,auto_cache,follow_symlinks uthpala@data.bridges2.psc.edu: ~/HPC/bridges2"
-alias mount_stampede2="umount ~/HPC/stampede2; sshfs -o allow_other,defer_permissions,auto_cache,follow_symlinks uthpala@stampede2.tacc.utexas.edu: ~/HPC/stampede2"
+alias mount_stampede3="umount ~/HPC/stampede3; sshfs -o allow_other,defer_permissions,auto_cache,follow_symlinks uthpala@stampede3.tacc.utexas.edu: ~/HPC/stampede3"
 alias mount_timewarp="umount ~/HPC/timewarp; sshfs -o allow_other,defer_permissions,auto_cache,follow_symlinks ukh@timewarp-02.egr.duke.edu: ~/HPC/timewarp"
 alias mount_perlmutter="umount ~/HPC/perlmutter; sshfs -o allow_other,defer_permissions,auto_cache,follow_symlinks uthpala@perlmutter-p1.nersc.gov: ~/HPC/perlmutter"
 alias mount_frontera="umount ~/HPC/frontera; sshfs -o allow_other,defer_permissions,auto_cache,follow_symlinks uthpala@frontera.tacc.utexas.edu: ~/HPC/frontera"
