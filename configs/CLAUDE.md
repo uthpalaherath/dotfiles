@@ -76,4 +76,4 @@ it inherits the connection.
 
 ## Obsidian vault
 
-My Obsidian vault is at `/Users/ukh/Library/Mobile Documents/iCloud~md~obsidian/Documents/Notebooks` (shell alias `vault`). Read its `AGENTS.md` before editing. New notes use the frontmatter from `Templates/default.md` (`title`, `created: YYYY-MM-DD HH:mm`, `tags`, `related` as `[[wikilinks]]`). NCShare notes go in `NCShare/` or `DCC and NCShare/`.
+My Obsidian vault is at `/Users/ukh/Library/Mobile Documents/iCloud~md~obsidian/Documents/Notebooks` (shell alias `vault`). New notes use the frontmatter from `Templates/default.md` (`title`, `created: YYYY-MM-DD HH:mm`, `tags`, `related` as `[[wikilinks]]`). Cluster notes go in `HPC/DCC/` or `HPC/NCShare/`, and notes that apply to both go directly in `HPC/`. For converting notes to PDF, read the Obsidian section of `~/dotfiles/AGENTS.md`.
