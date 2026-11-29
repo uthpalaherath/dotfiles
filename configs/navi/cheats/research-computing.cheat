@@ -1,6 +1,12 @@
 ; Commands useful for Research Computing workflows
 
-% slurm, association-info
+% slurm, associations
 
 # Association info
-sacctmgr show assoc where user=<user> format=account%30,GrpTRES%50,MaxJobs
+sacctmgr show assoc where user=<user> format=account%30,partition,GrpTRES%50,MaxWall,MaxJobs,QoS,DefaultQOS
+
+# QoS info
+sacctmgr show qos format=name%20,priority,MaxWall,MaxTresPU,GrpTres%20,GrpTRESMins%20,MaxJobs,MaxSubmitJobsPU,MaxTRES
+
+# Modify CPU and RAM limits
+sacctmgr -i modify user where account=<account> name=<user> set GrpTRES=cpu=<cpu>,mem=<ram>M
