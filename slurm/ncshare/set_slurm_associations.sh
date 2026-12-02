@@ -34,6 +34,23 @@ ACCOUNTS=(
     "wcu"
     "wfu"
     "wssu"
+
+    # Roman coalition institutions outside NC (duke is above).
+    # set_roman_associations.sh adds the hlis partition associations.
+    "arizona"
+    "caltech"
+    "chicago"
+    "cmu"
+    "jpl"
+    "northeastern"
+    "nyu"
+    "osu"
+    "pitt"
+    "princeton"
+    "stonybrook"
+    "ucsc"
+    "upenn"
+    "washington"
 )
 
 # Role accounts that live in a managed group but belong somewhere else
@@ -48,8 +65,9 @@ group_for() {
     esac
 }
 
-# Existing associations as a space-separated list of "account|user" entries.
-existing=" $(sacctmgr -nP show assoc format=Account,User | awk -F'|' '$2 != ""' | tr '\n' ' ') "
+# Existing partition-less associations as a space-separated list of
+# "account|user" entries. Partition-scoped ones, such as hlis, don't count.
+existing=" $(sacctmgr -nP show assoc format=Account,User,Partition | awk -F'|' '$2 != "" && $3 == "" {print $1"|"$2}' | tr '\n' ' ') "
 if [ "$existing" = "  " ]; then
     echo "error: could not read Slurm associations, not running blind" >&2
     exit 1
