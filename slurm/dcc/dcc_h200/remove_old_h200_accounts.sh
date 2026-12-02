@@ -79,8 +79,10 @@ if [[ ${#REQUESTED[@]} -gt 0 ]]; then
         fi
         candidates+=("$a")
     done
-else
+elif [[ ${#IS_OLD[@]} -gt 0 ]]; then
     mapfile -t candidates < <(printf '%s\n' "${!IS_OLD[@]}" | sort)
+else
+    candidates=()
 fi
 
 if [[ ${#candidates[@]} -eq 0 ]]; then
