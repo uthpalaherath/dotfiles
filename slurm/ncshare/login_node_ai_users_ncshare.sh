@@ -19,8 +19,9 @@
 # host, with no cooldown, so an hourly cron job keeps emailing until they stop.
 #
 # --block saves each association's MaxJobs to BLOCK_FILE before setting it to
-# 0, and --unblock restores exactly those values. Blocks are not lifted
-# automatically.
+# 0, and --unblock restores exactly those values. Associations added while a
+# user is blocked are saved on the next --block run, before they are zeroed.
+# Blocks are not lifted automatically.
 #
 # --block only blocks users who were already warned: at least MIN_WARNINGS
 # distinct hours with an email in HISTORY_FILE over the last
@@ -257,20 +258,26 @@ warning_count() {
   ' "$HISTORY_FILE" "$HISTORY_FILE"
 }
 
-# Set MaxJobs=0 on all of a user's associations. The original values are saved
-# only the first time, so repeated hourly runs don't overwrite them with 0.
+# Set MaxJobs=0 on all of a user's associations. Each association's original
+# value is saved the first time it is seen, so repeated hourly runs don't
+# overwrite it with 0. Associations added while the user is blocked (e.g., a
+# new account) are saved on the next run, before the blanket modify zeroes
+# them. Otherwise --unblock would not know about them and leave them at 0.
 block_user() {
-  local user="$1" now assocs
+  local user="$1" now assocs new
   now="$(date '+%F %T')"
-  if ! grep -q "^${user}|" "$BLOCK_FILE" 2>/dev/null; then
-    assocs="$(sacctmgr -nP show assoc where user="$user" format=user,account,partition,maxjobs)"
-    if [[ -z "$assocs" ]]; then
-      echo "  $user has no Slurm associations, nothing to block"
-      return 1
-    fi
-    if [[ "$dry_run" -eq 0 ]]; then
-      awk -F'|' -v OFS='|' -v now="$now" '{ print $1, $2, $3, $4, now }' <<< "$assocs" >> "$BLOCK_FILE"
-    fi
+  assocs="$(sacctmgr -nP show assoc where user="$user" format=user,account,partition,maxjobs)"
+  if [[ -z "$assocs" ]]; then
+    echo "  $user has no Slurm associations, nothing to block"
+    return 1
+  fi
+  # Rows whose account|partition isn't already saved for this user.
+  new="$(awk -F'|' -v OFS='|' -v now="$now" '
+    FILENAME == ARGV[1] { saved[$2 "|" $3] = 1; next }
+    !(($2 "|" $3) in saved) { print $1, $2, $3, $4, now }
+  ' <(grep "^${user}|" "$BLOCK_FILE" 2>/dev/null) - <<< "$assocs")"
+  if [[ -n "$new" && "$dry_run" -eq 0 ]]; then
+    printf '%s\n' "$new" >> "$BLOCK_FILE"
   fi
   run sacctmgr -i modify user where name="$user" set MaxJobs=0 > /dev/null
 }
