@@ -74,6 +74,11 @@ rgf() {
   vim "+$(cut -d: -f2 <<< "$sel")" "${sel%%:*}"
 }
 
+# zsh-vi-mode
+source $(brew --prefix)/opt/zsh-vi-mode/share/zsh-vi-mode/zsh-vi-mode.plugin.zsh
+ZVM_SYSTEM_CLIPBOARD_ENABLED=true
+ZVM_CLIPBOARD_USE_OSC52=true
+
 # Perl warning fix
 export LC_CTYPE=en_US.UTF-8
 export LC_ALL=en_US.UTF-8
