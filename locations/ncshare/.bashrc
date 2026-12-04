@@ -144,6 +144,7 @@ alias cleandockerall="docker system prune -a -f"
 alias f='vim "$(fzf)"'
 alias work="cd /work/uherathmudiyanselage1"
 alias globus="globusconnectpersonal -start -restrict-paths /hpc/home/uherathmudiyanselage1,/work/uherathmudiyanselage1 &"
+alias sched="ssh ncadmin@scheduler-01"
 
 #------------------------------------------- MODULES -------------------------------------------
 
