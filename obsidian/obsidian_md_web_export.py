@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 
-""" Markdown file converter for Jekyll web pages
+"""Markdown file converter for Jekyll web pages
 
 This script reformats markdown files to prepare them to
 be hosted in my website.
@@ -38,7 +38,7 @@ def make_web(args):
     """Renames image paths and copies files to destination."""
 
     # Set the root directory of the website
-    webroot = "/Users/ukh/git/uthpalaherath.github.io"
+    webroot = "/Users/ukh/dev/uthpalaherath.github.io"
 
     # Set directory names (relative to webroot)
     posts = "_posts"
