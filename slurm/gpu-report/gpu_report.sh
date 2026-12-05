@@ -88,7 +88,6 @@ dcc_h200_users() {
     users="$(sacctmgr show assoc format=account,user --noheader -P 2>/dev/null \
         | awk -F'|' -v re="$1" '$1 ~ re && $2 != "" { print $2 }' | sort -u)"
     [ -n "$users" ] || return 0
-    # shellcheck disable=SC2086
     "$DCC_GET_EMAIL" $users | sort -fu | paste -sd ';' -
 }
 if [ $PARTITION == "h200-hp" ]; then
