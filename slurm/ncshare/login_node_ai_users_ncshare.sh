@@ -58,7 +58,7 @@ PATTERNS=(
 )
 
 # Email settings (--email only).
-SCRIPT_DIR="$HOME/dotfiles/slurm/ncshare"
+GET_EMAIL="$HOME/dotfiles/slurm/ncshare/get_email_address.sh"
 FROM_NAME="NCShare"
 FROM_ADDR="info@ncshare.org"
 # Prebuilt message through msmtp to the SMTP relay rather than mailx, as in
@@ -183,10 +183,6 @@ find_matches() {
 }
 
 # First LDAP address for a user, or nothing.
-get_email_for_user() {
-  "$SCRIPT_DIR/get_email_address.sh" -e "$1" 2>/dev/null | head -1 || true
-}
-
 send_email() {
   local to="$1"
   local subject="$2"
@@ -397,7 +393,7 @@ stopped, contact info@ncshare.org to have your access restored.
           }
         }' <<< "$matches")"
 
-      addr="$(get_email_for_user "$user")"
+      addr="$("$GET_EMAIL" -e "$user" 2>/dev/null | head -1)" || true
       if [[ -z "$addr" ]]; then
         echo "Skipping email to $user: no address in LDAP"
         ((skipped++)) || true

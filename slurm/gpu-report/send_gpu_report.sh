@@ -39,6 +39,7 @@ REVIEW_ADDR="uthpala.herath@duke.edu"
 MIN_RECIPIENTS=10
 
 SCRIPT_DIR="$HOME/dotfiles/slurm/gpu-report"
+GPU_REPORT="$SCRIPT_DIR/gpu_report.sh"
 
 die() { echo "Error: $*" >&2; exit 1; }
 
@@ -97,7 +98,7 @@ SENT="$REPORT_DIR/email/${TAG}.sent"
 echo "Running gpu_report.sh for $PART $START to $END ..."
 # gpu_report.sh logs through a tee process substitution. Piping through cat
 # waits until that tee has closed, so the log is complete before it is read.
-"$SCRIPT_DIR/gpu_report.sh" -r "$PART" -S "$START" -E "$END" | cat > /dev/null
+"$GPU_REPORT" -r "$PART" -S "$START" -E "$END" | cat > /dev/null
 
 [[ -s "$LOG" ]] || die "gpu_report.sh produced no log at $LOG"
 [[ -s "$TARBALL" ]] || die "missing user-report tarball $TARBALL"

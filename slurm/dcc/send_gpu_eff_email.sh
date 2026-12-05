@@ -18,13 +18,13 @@ END="now"
 THRESHOLD_GPU=50
 THRESHOLD_GPU_MEM=30
 THRESHOLD_TIME_LIMIT=1 #in hours
+GET_EMAIL="$HOME/dotfiles/slurm/dcc/get_email_address.sh"
 FROM_NAME="Duke Research Computing"
 FROM_ADDR="rescomputing@duke.edu"
 # Prebuilt message through sendmail rather than mailx, as in send_gpu_report.sh.
 SENDMAIL=(/usr/sbin/sendmail)
 CC_EMAIL="uthpala.herath@duke.edu,rescomputing@duke.edu"
 LOG_DIR="/admin/reports/daily"
-
 while [[ $# -gt 0 ]]; do
   case "$1" in
     -r|--partition) PART="$2"; shift 2;;
@@ -88,14 +88,6 @@ if [[ ${#LOW_USERS[@]} -eq 0 ]]; then
 fi
 
 echo "Found ${#LOW_USERS[@]} users with low GPU efficiency"
-
-get_email_for_user() {
-  local user="$1"
-  local part="$2"
-  if [[ "$part" == "h200-hp" || "$part" == "scavenger-h200" ]]; then
-    echo "${user}@duke.edu"
-  fi
-}
 
 get_underutilizing_jobs() {
   local user="$1"
@@ -206,7 +198,7 @@ for user in "${!LOW_USERS[@]}"; do
   gpueff="${USER_GPUEFF[$user]}"
   gpumemeff="${USER_GPUMEMEFF[$user]}"
 
-  email="$(get_email_for_user "$user" "$PART")"
+  email="$("$GET_EMAIL" "$user" 2>/dev/null | head -1)" || true
 
   if [[ -z "$email" ]]; then
     echo "Skipping $user: no email found"

@@ -3,8 +3,16 @@
 # Usage:
 # gpu_report.sh -r partition -S start_date -E end_date
 
-UTIL_DIR="$HOME/dotfiles/slurm/utilities"
-NCSHARE_DIR="$HOME/dotfiles/slurm/ncshare"
+PARTITION_EFF="$HOME/dotfiles/slurm/utilities/partition_cpu_gpu_eff.sh"
+GPU_EFF_BY_COUNT="$HOME/dotfiles/slurm/utilities/gpu_efficiency_by_count.sh"
+GET_GPU_QUOTA="$HOME/dotfiles/slurm/ncshare/get_gpu_quota.sh"
+DCC_GET_EMAIL="$HOME/dotfiles/slurm/dcc/get_email_address.sh"
+NCSHARE_GET_EMAIL="$HOME/dotfiles/slurm/ncshare/get_email_address.sh"
+# NCShare accounts whose users get the gpu and gpu-hp reports.
+NCSHARE_GPU_ACCOUNTS="appstate_h200,campbell_h200,catawba_h200,chowan_h200,davidson_h200,duke_h200,elon_h200,guilford_h200,meredith_h200,ncat_h200,nccu_h200,ncssm_h200,ncsu_h200,unc_h200,charlotte_h200,fsu_h200,uncp_h200,uncw_h200,wcu_h200,wfu_h200,wssu_h200"
+NCSHARE_GPU_HP_ACCOUNTS="davidson_h200_hp,duke_h200_hp,ncat_h200_hp,nccu_h200_hp,ncsu_h200_hp,unc_h200_hp,charlotte_h200_hp,fsu_h200_hp,wssu_h200_hp"
+# gpu-hp quota reset logs.
+RESET_LOG_DIR="$HOME/logs/gpu-hp_reset"
 
 # Parse command line arguments
 while getopts "r:S:E:" opt; do
@@ -47,42 +55,41 @@ for user in $(slurm-gpu report -r "$PARTITION" -S "$START_DATE" -E "$END_DATE" -
     slurm-gpu report -r "$PARTITION" -S "$START_DATE" -E "$END_DATE" -u "$user" --duplicates > "$USER_REPORTS_DIR/${PARTITION}_${user}_${START_DATE//-/}-${END_DATE//-/}.txt"
 done
 
-# Run partition_cpu_gpu_eff_gpuutil.sh
-"$UTIL_DIR/partition_cpu_gpu_eff.sh" -r "$PARTITION" -S "$START_DATE" -E "$END_DATE"
-
-# Run gpu_stats_minimal.sh to get GPU usage stats
-# "$UTIL_DIR/gpu_stats_minimal.sh" -r "$PARTITION" -S "$START_DATE" -E "$END_DATE"
-"$UTIL_DIR/gpu_efficiency_by_count.sh" -r "$PARTITION" -S "$START_DATE" -E "$END_DATE"
+"$PARTITION_EFF" -r "$PARTITION" -S "$START_DATE" -E "$END_DATE"
+"$GPU_EFF_BY_COUNT" -r "$PARTITION" -S "$START_DATE" -E "$END_DATE"
 
 # Current GPU quota
 if [ "$PARTITION" == "gpu-hp" ]; then
     echo ""
     echo "Current High-Priority Quota Usage"
-    "$NCSHARE_DIR/get_gpu_quota.sh" -H
+    "$GET_GPU_QUOTA" -H
 fi
 
 # GPU quota/reset log for high-priority partitions
 if [ "$PARTITION" == "gpu-hp" ]; then
     echo ""
     echo "High-Priority Quota Pre-reset Snapshot"
-    LOG_DIR="$HOME/logs/${PARTITION}_reset"
-    LATEST_LOG=$(ls -1t "$LOG_DIR"/*.log 2>/dev/null | sed -n '1p')
+    LATEST_LOG=$(ls -1t "$RESET_LOG_DIR"/*.log 2>/dev/null | sed -n '1p')
 
     if [ -n "$LATEST_LOG" ] && [ -f "$LATEST_LOG" ]; then
         cat "$LATEST_LOG"
     else
-        echo "No reset log found in $LOG_DIR"
+        echo "No reset log found in $RESET_LOG_DIR"
     fi
 fi
 
 # list of emails for the users
 echo ""
 echo "Email list:"
-# DCC H200 users of every account matching an awk regex, as user@duke.edu;...
+# DCC H200 users of every account matching an awk regex, as email;email;...
 # Accounts: <lab>_h200_hp -> h200-hp, <lab>_h200_s -> h200-shared, and both -> scavenger-h200.
 dcc_h200_users() {
-    sacctmgr show assoc format=account,user --noheader -P 2>/dev/null \
-        | awk -F'|' -v re="$1" '$1 ~ re && $2 != "" { print $2 "@duke.edu" }' | sort -u | paste -sd ';' -
+    local users
+    users="$(sacctmgr show assoc format=account,user --noheader -P 2>/dev/null \
+        | awk -F'|' -v re="$1" '$1 ~ re && $2 != "" { print $2 }' | sort -u)"
+    [ -n "$users" ] || return 0
+    # shellcheck disable=SC2086
+    "$DCC_GET_EMAIL" $users | sort -fu | paste -sd ';' -
 }
 if [ $PARTITION == "h200-hp" ]; then
     dcc_h200_users '_h200_hp$'
@@ -91,9 +98,9 @@ elif [ $PARTITION == "h200-shared" ]; then
 elif [ $PARTITION == "scavenger-h200" ]; then
     dcc_h200_users '_h200_hp$|_h200_s$'
 elif [ $PARTITION == "gpu" ]; then
-  "$NCSHARE_DIR/get_email_address.sh" -e appstate_h200,campbell_h200,catawba_h200,chowan_h200,davidson_h200,duke_h200,elon_h200,guilford_h200,meredith_h200,ncat_h200,nccu_h200,ncssm_h200,ncsu_h200,unc_h200,charlotte_h200,fsu_h200,uncp_h200,uncw_h200,wcu_h200,wfu_h200,wssu_h200
+  "$NCSHARE_GET_EMAIL" -e "$NCSHARE_GPU_ACCOUNTS"
 elif [ $PARTITION == "gpu-hp" ]; then
-  "$NCSHARE_DIR/get_email_address.sh" -e davidson_h200_hp,duke_h200_hp,ncat_h200_hp,nccu_h200_hp,ncsu_h200_hp,unc_h200_hp,charlotte_h200_hp,fsu_h200_hp,wssu_h200_hp
+  "$NCSHARE_GET_EMAIL" -e "$NCSHARE_GPU_HP_ACCOUNTS"
 fi
 echo
 

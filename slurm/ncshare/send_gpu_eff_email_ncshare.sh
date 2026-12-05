@@ -12,7 +12,6 @@
 export PATH="/usr/local/bin:/usr/bin:/bin:$PATH"
 set -euo pipefail
 
-NCSHARE_DIR="$HOME/dotfiles/slurm/ncshare"
 
 PART=""
 START="$(date -d 'today' +%Y-%m-%d)"
@@ -20,6 +19,7 @@ END="now"
 THRESHOLD_GPU=50
 THRESHOLD_GPU_MEM=30
 THRESHOLD_TIME_LIMIT=1 #in hours
+GET_EMAIL="$HOME/dotfiles/slurm/ncshare/get_email_address.sh"
 FROM_NAME="NCShare"
 FROM_ADDR="info@ncshare.org"
 # Prebuilt message through msmtp to the SMTP relay rather than mailx, as in
@@ -91,19 +91,6 @@ if [[ ${#LOW_USERS[@]} -eq 0 ]]; then
 fi
 
 echo "Found ${#LOW_USERS[@]} users with low GPU efficiency"
-
-get_email_for_user() {
-  local user="$1"
-  local part="$2"
-
-  if [[ "$part" == "gpu" || "$part" == "gpu-hp" ]]; then
-    local email
-    email="$("$NCSHARE_DIR/get_email_address.sh" -e "$user" 2>/dev/null | head -1)" || true
-    if [[ -n "$email" ]]; then
-      echo "$email"
-    fi
-  fi
-}
 
 get_underutilizing_jobs() {
   local user="$1"
@@ -214,7 +201,7 @@ for user in "${!LOW_USERS[@]}"; do
   gpueff="${USER_GPUEFF[$user]}"
   gpumemeff="${USER_GPUMEMEFF[$user]}"
 
-  email="$(get_email_for_user "$user" "$PART")"
+  email="$("$GET_EMAIL" -e "$user" 2>/dev/null | head -1)" || true
 
   if [[ -z "$email" ]]; then
     echo "Skipping $user: no email found"

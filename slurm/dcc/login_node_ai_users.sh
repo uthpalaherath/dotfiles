@@ -57,6 +57,7 @@ PATTERNS=(
 )
 
 # Email settings (--email only).
+GET_EMAIL="$HOME/dotfiles/slurm/dcc/get_email_address.sh"
 FROM_NAME="Duke Research Computing"
 FROM_ADDR="rescomputing@duke.edu"
 # Prebuilt message through sendmail rather than mailx, as in send_gpu_report.sh.
@@ -389,7 +390,7 @@ stopped, contact rescomputing@duke.edu to have your access restored.
           }
         }' <<< "$matches")"
 
-      addr="${user}@duke.edu"
+      addr="$("$GET_EMAIL" "$user" 2>/dev/null | head -1)" || true
       if [[ -n "$block_note" ]]; then
         subject="Slurm jobs BLOCKED: Stop AI tools and IDEs on DCC login nodes"
         ban_warning=""
