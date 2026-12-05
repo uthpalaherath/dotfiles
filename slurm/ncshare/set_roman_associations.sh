@@ -33,7 +33,7 @@ INSTITUTIONS=(
     washington
 )
 
-for user in $(getent group roman-hlis roman-hlis-prod roman-hlis-admin | cut -d: -f4 | tr ',' '\n' | sort -u); do
+for user in $(getent group roman-hlis roman-hlis-production roman-hlis-admin | cut -d: -f4 | tr ',' '\n' | sort -u); do
     groups=" $(id -nG "$user" 2>/dev/null) "
 
     account=""
@@ -50,7 +50,7 @@ for user in $(getent group roman-hlis roman-hlis-prod roman-hlis-admin | cut -d:
 
     if [[ "$groups" == *" roman-hlis-admin "* ]]; then
         limits="GrpTRES=cpu=-1,mem=-1 MaxWall=7-00:00:00"
-    elif [[ "$groups" == *" roman-hlis-prod "* ]]; then
+    elif [[ "$groups" == *" roman-hlis-production "* ]]; then
         limits="GrpTRES=cpu=2000,mem=4000000M MaxWall=4-00:00:00"
     else
         limits="GrpTRES=cpu=1000,mem=2000000M MaxWall=2-00:00:00"
