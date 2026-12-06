@@ -1,0 +1,10 @@
+# <account> <email>[,<email>...]
+duke rescomputing@duke.edu
+unc robz@email.unc.edu,mcgee@unc.edu
+ncsu dmdevrie@ncsu.edu,group-research_facilitation@ncsu.edu
+ncat edeffort@ncat.edu
+uncc jehalter@charlotte.edu
+wssu kaczmarskim@wssu.edu,williamsar@wssu.edu
+nccu cnash@nccu.edu
+davidson brlittle@davidson.edu,niroberts@davidson.edu,jdmills@davidson.edu,miblackmon@davidson.edu
+uncfsu mvoyd@uncfsu.edu,iwilliams@uncfsu.edu

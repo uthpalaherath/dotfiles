@@ -21,6 +21,9 @@ account=""
 # Email settings
 FROM_EMAIL="info@ncshare.org"
 CC_EMAIL="uthpala.herath@duke.edu,info@ncshare.org"
+# Per-institution CCs, one line per Slurm account: "<account> <email>[,<email>...]".
+# Repeat an account on more lines to add admins. "#" starts a comment.
+REPS_FILE="/data/admin/gpu-hp/institution_reps.txt"
 GUIDE_URL="https://userguide.ncshare.org/guides/gpu"
 LDAP_HOST="ldap://ncshare-com-01.ncshare.org"
 BASE_DN="dc=ncshare,dc=org"
@@ -129,15 +132,34 @@ get_email_for_user() {
         awk '/^mail: /{ print $2; exit }'
 }
 
+# Institutional representative addresses for an account from REPS_FILE, comma-separated.
+get_rep_emails() {
+    [[ -r "$REPS_FILE" ]] || return 0
+    awk -v acct="$1" '
+        { sub(/#.*/, ""); gsub(/,/, " "); $0 = $0 }
+        $1 == acct { for (i = 2; i <= NF; i++) if (!seen[$i]++) out = out (out ? "," : "") $i }
+        END { if (out) print out }
+    ' "$REPS_FILE"
+}
+
 send_email() {
-    local to="$1" subject="$2" body="$3"
+    local to="$1" subject="$2" body="$3" cc="$4"
     local args=(-r "$FROM_EMAIL" -a "From: $FROM_EMAIL")
-    [[ -n "$CC_EMAIL" ]] && args+=(-a "Cc: $CC_EMAIL")
+    [[ -n "$cc" ]] && args+=(-a "Cc: $cc")
     printf '%s\n' "$body" | mailx "${args[@]}" -s "$subject" "$to"
 }
 
+# Fixed CC list plus the account's institutional representatives.
+cc_for_account() {
+    local reps
+    reps=$(get_rep_emails "$1")
+    local cc="$CC_EMAIL"
+    [[ -n "$reps" ]] && cc="${cc:+$cc,}$reps"
+    printf '%s' "$cc"
+}
+
 email_grant() {
-    local addr subject body
+    local addr subject body cc
 
     addr=$(get_email_for_user "$user_name")
     if [[ -z "$addr" ]]; then
@@ -181,10 +203,12 @@ Thank you,
 NCShare Team
 "
 
+    cc=$(cc_for_account "$account")
+
     if $DRY_RUN; then
-        echo "[dry-run] email to $addr: $subject"
+        echo "[dry-run] email to $addr (cc: $cc): $subject"
         printf '%s\n' "$body"
-    elif send_email "$addr" "$subject" "$body"; then
+    elif send_email "$addr" "$subject" "$body" "$cc"; then
         echo "Emailed $user_name <$addr>: $subject"
     else
         echo "Warning: failed to email $user_name <$addr>"
