@@ -17,6 +17,13 @@
 # e.g. h200-hp-by-account-2026-05_2026-10.csv. A single-month run
 # (-S 2026-10 -E 2026-10) stamps just "2026-10".
 #
+# An existing CSV is never overwritten without --force. Slurm accounting is
+# purged (DCC: PurgeJobAfter=2 months, PurgeStepAfter=1 month), so a month
+# pulled again later comes back short on hours and with zero efficiency.
+# Overwriting is how DCC's Sep and Oct 2026 h200-hp files were lost. The CSV
+# is written to a temp file beside it and renamed into place at the end, so
+# an interrupted run leaves no partial file behind either.
+#
 # One row per account per month:
 #
 #      month          calendar month, "YYYY-MM"
@@ -50,7 +57,7 @@
 # ------------------------------------------------------------------ usage
 #
 #   monthly_account_gpu_hours.sh -r PARTITION -S YYYY-MM [-E YYYY-MM]
-#            [--with-efficiency]
+#            [--with-efficiency] [--force]
 #
 #   -r, --partition      Slurm partition (required), e.g. h200-hp
 #   -S, --start          first month, YYYY-MM (required)
@@ -68,6 +75,9 @@
 #                           month (slow, and LOGIN NODES ONLY on the DCC)
 #       --eff-script        path to partition_cpu_gpu_eff.sh (default: next
 #                           to this script, then $PATH)
+#       --force             overwrite an existing CSV for the same stamp.
+#                           Only for a month still inside the purge window
+#                           and a file known to be worse than a fresh pull.
 #
 # Examples:
 #   ./monthly_account_gpu_hours.sh -r h200-hp -S 2026-05
@@ -100,6 +110,7 @@ START=""
 END=""
 WITH_EFF=0
 EFF_SCRIPT=""
+FORCE=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -108,15 +119,16 @@ while [[ $# -gt 0 ]]; do
     -E|--end)           END="$2"; shift 2;;
     --with-efficiency)  WITH_EFF=1; shift;;
     --eff-script)       EFF_SCRIPT="$2"; shift 2;;
+    --force)            FORCE=1; shift;;
     -h|--help)
-      sed -n '2,78p' "$0" | sed 's/^# \{0,1\}//'
+      sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'
       exit 0;;
     *) echo "Unknown arg: $1" >&2; exit 2;;
   esac
 done
 
 if [[ -z "$PART" || -z "$START" ]]; then
-  echo "Usage: $0 -r PARTITION -S YYYY-MM [-E YYYY-MM] [--with-efficiency]" >&2
+  echo "Usage: $0 -r PARTITION -S YYYY-MM [-E YYYY-MM] [--with-efficiency] [--force]" >&2
   exit 2
 fi
 
@@ -149,6 +161,14 @@ else
 fi
 OUT="${OUTDIR}/${PART}-by-account-${STAMP}.csv"
 
+# Checked before any slow work. See "outputs" above for why.
+if [[ -e "$OUT" && "$FORCE" -ne 1 ]]; then
+  echo "$OUT already exists; refusing to overwrite it." >&2
+  echo "Accounting is purged after a month or two, so a fresh pull of an old month" >&2
+  echo "is usually worse than the file it replaces. Pass --force if you are sure." >&2
+  exit 4
+fi
+
 if [[ "$START" > "$END" ]]; then
   echo "--start ($START) is after --end ($END)" >&2
   exit 2
@@ -165,7 +185,9 @@ first_of()   { echo "$1-01"; }
 
 USAGE_TMP="$(mktemp)"
 EFF_TMP="$(mktemp)"
-trap 'rm -f "$USAGE_TMP" "$EFF_TMP"' EXIT
+# Same directory as OUT so the final mv is an atomic rename.
+OUT_TMP="${OUT}.partial.$$"
+trap 'rm -f "$USAGE_TMP" "$EFF_TMP" "$OUT_TMP"' EXIT
 
 month="$START"
 while [[ ! "$month" > "$END" ]]; do
@@ -244,7 +266,7 @@ fi
 
 # --- 3) one CSV, usage joined to efficiency -------------------------------
 
-echo "month,account,label,hours,users,eff_gpu_hours,cpu_eff,mem_eff,gpu_eff,gpu_mem_eff" > "$OUT"
+echo "month,account,label,hours,users,eff_gpu_hours,cpu_eff,mem_eff,gpu_eff,gpu_mem_eff" > "$OUT_TMP"
 # NB: keyed off FILENAME, not the usual NR==FNR - with no --with-efficiency
 # the first file is empty, and then NR==FNR stays true through the second
 # file and silently eats every row.
@@ -254,7 +276,8 @@ awk -F, -v OFS=, -v efffile="$EFF_TMP" '
     key = $1 "," $2
     print $0, (key in eff ? eff[key] : ",,,,,")
   }
-' "$EFF_TMP" "$USAGE_TMP" | sort -t, -k1,1 -k4,4gr >> "$OUT"
+' "$EFF_TMP" "$USAGE_TMP" | sort -t, -k1,1 -k4,4gr >> "$OUT_TMP"
 
+mv -f "$OUT_TMP" "$OUT"
 rows=$(($(wc -l < "$OUT") - 1))
 echo "Wrote $OUT: $rows rows" >&2
