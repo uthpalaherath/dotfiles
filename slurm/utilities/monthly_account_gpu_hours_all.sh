@@ -11,3 +11,4 @@ HERE="$HOME/dotfiles/slurm/utilities"
 "$HERE/monthly_account_gpu_hours.sh" -r h200-hp -S 2026-08 -E 2026-08 --with-efficiency
 "$HERE/monthly_account_gpu_hours.sh" -r h200-hp -S 2026-09 -E 2026-09 --with-efficiency
 "$HERE/monthly_account_gpu_hours.sh" -r h200-hp -S 2026-10 -E 2026-10 --with-efficiency
+"$HERE/monthly_account_gpu_hours.sh" -r h200-hp -S 2026-11 -E 2026-11 --with-efficiency
