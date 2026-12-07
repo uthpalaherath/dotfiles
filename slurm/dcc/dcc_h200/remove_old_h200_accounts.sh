@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Remove the retired DCC H200 accounts (h200ea, <lab>_h200, <lab>_h200_r) and
-# their user associations.
+# Remove the retired DCC H200 accounts (h200ea, scavenger-h200, <lab>_h200,
+# <lab>_h200_r) and their user associations.
 #
 # Usage:
 #   remove_old_h200_accounts.sh [-n|--dry-run] [-y|--yes] [account ...]
@@ -14,7 +14,7 @@
 #      sacctmgr refuses to remove a user's default account. Preference order:
 #      an existing non-H200 association, then the plain <lab> account derived
 #      from the user's <lab>_h200* accounts (adding the association if the
-#      user isn't on it yet), then <lab>_h200_hp/_s, then scavenger-h200.
+#      user isn't on it yet), then <lab>_h200_hp/_s.
 #   3. Deletes each account, which removes all of its user associations.
 #
 # QoS <lab>_h200 is NOT deleted. The new <lab>_h200_hp and <lab>_h200_s
@@ -41,9 +41,10 @@ while [[ $# -gt 0 ]]; do
     shift
 done
 
-# Old accounts: h200ea, <lab>_h200, <lab>_h200_r, parented directly under root.
+# Old accounts: h200ea, scavenger-h200, <lab>_h200, <lab>_h200_r, parented
+# directly under root.
 # The root-parent check keeps out e.g. slurm-subaccount-testing_h200.
-OLD_RE='^(h200ea|[A-Za-z0-9-]+_h200|[A-Za-z0-9-]+_h200_r)$'
+OLD_RE='^(h200ea|scavenger-h200|[A-Za-z0-9-]+_h200|[A-Za-z0-9-]+_h200_r)$'
 
 run() {
     if $DRY_RUN; then
@@ -123,14 +124,13 @@ done <<< "$ASSOCS"
 # association on it yet and one must be added first.
 pick_default() {
     local user="$1" a lab
-    local -a other=() hp_s=() scav=() labs=()
+    local -a other=() hp_s=() labs=()
     for a in ${USER_ACCTS[$user]}; do
-        if [[ "$a" =~ ^(.+)_h200(_r|_hp|_s)?$ && "${BASH_REMATCH[1]}" != "scavenger" ]]; then
+        if [[ "$a" =~ ^(.+)_h200(_r|_hp|_s)?$ ]]; then
             labs+=("${BASH_REMATCH[1]}")
         fi
         [[ -n "${DELETE[$a]:-}" || -n "${IS_OLD[$a]:-}" ]] && continue
         case "$a" in
-            scavenger-h200) scav+=("$a") ;;
             *_h200_hp|*_h200_s) hp_s+=("$a") ;;
             *) other+=("$a") ;;
         esac
@@ -145,10 +145,9 @@ pick_default() {
             return
         fi
     done
-    for a in $(printf '%s\n' "${hp_s[@]}" "${scav[@]}" | sed '/^$/d'); do
-        echo "$a"
-        return
-    done
+    if [[ ${#hp_s[@]} -gt 0 ]]; then
+        printf '%s\n' "${hp_s[@]}" | sort | head -n1
+    fi
 }
 
 default_moves=()
