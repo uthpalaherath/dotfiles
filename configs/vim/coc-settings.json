@@ -4,6 +4,7 @@
   "diagnostic.infoSign": ".",
   "diagnostic.hintSign": ".",
   "diagnostic.checkCurrentLine": true,
+  "diagnostic.messageTarget": "echo",
   "suggest.snippetIndicator": "",
   "suggest.noselect": true,
 

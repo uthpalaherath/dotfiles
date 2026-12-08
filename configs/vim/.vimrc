@@ -432,18 +432,20 @@ function! LightlineGit() abort
   return "\ue0a0 " . FugitiveHead() . (l:a ? ' +' . l:a : '') . (l:m ? ' ~' . l:m : '') . (l:r ? ' -' . l:r : '')
 endfunction
 
+autocmd vimrc User CocStatusChange,CocDiagnosticChange call lightline#update()
+
 let g:lightline = {
       \ 'colorscheme': 'wombat',
       \ 'active': {
       \   'left': [ ['mode', 'paste'],
       \             ['fugitive', 'readonly', 'filename', 'modified'] ],
-      \   'right': [ [ 'lineinfo' ], ['percent'] ]
+      \   'right': [ [ 'lineinfo' ], ['percent'], ['diagnostics'] ]
       \ },
       \ 'component': {
       \   'readonly': '%{&filetype=="help"?"":&readonly?"🔒":""}',
       \   'modified': '%{&filetype=="help"?"":&modified?"+":&modifiable?"":"-"}'
       \ },
-      \ 'component_function': { 'fugitive': 'LightlineGit' },
+      \ 'component_function': { 'fugitive': 'LightlineGit', 'diagnostics': 'coc#status' },
       \ 'component_visible_condition': {
       \   'readonly': '(&filetype!="help"&& &readonly)',
       \   'modified': '(&filetype!="help"&&(&modified||!&modifiable))'
