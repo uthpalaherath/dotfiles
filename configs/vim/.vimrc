@@ -627,7 +627,7 @@ nnoremap <silent> - :Yazi<cr>
 let g:copy_as_rtf_silence_on_errors = 1
 
 """ vim-ai
-let s:litellm = {'endpoint_url': 'https://litellm.oit.duke.edu/v1/chat/completions', 'model': 'gpt-6-terra'}
+let s:litellm = {'endpoint_url': 'https://litellm.oit.duke.edu/v1/chat/completions', 'model': 'gpt-6-sol'}
 let g:vim_ai_complete = {'options': copy(s:litellm)}
 let g:vim_ai_chat = {'options': copy(s:litellm)}
 let g:vim_ai_edit = {'options': copy(s:litellm)}

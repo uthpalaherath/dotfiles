@@ -105,6 +105,9 @@ export OLLAMA_MODELS="/Users/ukh/.cache/ollama/models"
 # XDG_CONFIG_HOME
 export XDG_CONFIG_HOME="$HOME/.config"
 
+# Secrets
+[ -f ~/.secrets ] && source ~/.secrets
+
 #------------------------------------------- FUNCTIONS -------------------------------------------
 
 # extract, mkcdr and archive creattion were taken from
