@@ -621,7 +621,11 @@ let g:ZFIgnoreOption_ZFDirDiff = {'bin': 1, 'media': 1, 'common': 1}
 let g:ZFIgnoreOn = 0    " ZFVimIgnore breaks with paths containing spaces
 
 """ yazi.vim
-nnoremap <silent> - :Yazi<cr>
+if exists('$YAZI_LEVEL')
+    nnoremap <silent> - :confirm qall<cr>
+else
+    nnoremap <silent> - :Yazi<cr>
+endif
 
 """ vim-copy-as-rtf
 let g:copy_as_rtf_silence_on_errors = 1
