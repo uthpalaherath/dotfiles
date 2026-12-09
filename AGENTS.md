@@ -33,7 +33,6 @@ Editing the file in this repository changes the live config, so test changes bef
 | `~/.vimrc`, `~/.gvimrc`, `~/.vim/coc-settings.json`, `~/.config/flake8` | `configs/vim/` |
 | `~/.config/tmux/tmux.conf`, `~/.config/btop/btop.conf` | `configs/` |
 | `~/.config/{lazygit,navi,yazi,tealdeer}/` | `configs/<tool>/` |
-| `~/.config/vale/.vale.ini` | `configs/vale/.vale.ini` (styles are fetched with `vale sync`, not tracked) |
 | `~/.claude/CLAUDE.md` | `configs/CLAUDE.md` (global agent instructions) |
 | `~/.claude/skills/update-apps` | `skills/update-apps` |
 

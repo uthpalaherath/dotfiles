@@ -46,10 +46,6 @@
          }
        }
      },
-     "vale": {
-       "command": "vale-ls",
-       "filetypes": ["markdown", "tex"]
-     },
      "fortran": {
        "command": "fortls",
        "filetypes": ["fortran"],
