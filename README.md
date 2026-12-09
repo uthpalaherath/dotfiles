@@ -23,11 +23,11 @@ I basically create symlinks of each of the files in the directories to the syste
 
 ## tmux
 
-`configs/tmux.conf` is a standalone config (needs tmux 3.6+ and a Nerd Font). Symlink it to `~/.config/tmux/tmux.conf`, clone [tpm](https://github.com/tmux-plugins/tpm) into `~/.config/tmux/plugins/tpm`, then press `prefix I` to install plugins.
+`configs/tmux.conf` is a standalone config (needs tmux 3.6+ and a Nerd Font). Symlink it to `~/.config/tmux/tmux.conf`, clone [tpm](https://github.com/tmux-plugins/tpm) into `~/.config/tmux/plugins/tpm`, then press `prefix I` to install plugins. Key bindings are in `configs/tmux-KEYS.md`.
 
 ## vim
 
-`configs/vim/.vimrc` is a standalone config managed by [vim-plug](https://github.com/junegunn/vim-plug). Symlink it to `~/.vimrc` and `configs/vim/coc-settings.json` to `~/.vim/coc-settings.json`, then start vim; plugins install on first launch. Update them with `:PlugUpdate`.
+`configs/vim/.vimrc` is a standalone config managed by [vim-plug](https://github.com/junegunn/vim-plug). Symlink it to `~/.vimrc` and `configs/vim/coc-settings.json` to `~/.vim/coc-settings.json`, then start vim; plugins install on first launch. Update them with `:PlugUpdate`. Key bindings are in `configs/vim/KEYS.md`.
 
 ## matplotlib
 

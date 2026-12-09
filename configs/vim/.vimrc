@@ -63,7 +63,7 @@ Plug 'chriszarate/yazi.vim', { 'on': ['Yazi'] }
 
 " Filetype-specific plugins
 Plug 'jpalardy/vim-slime', { 'for': 'python' }
-Plug 'hanschen/vim-ipython-cell', { 'on': ['IPythonCellRun', 'IPythonCellRunTime', 'IPythonCellExecuteCell', 'IPythonCellExecuteCellJump', 'IPythonCellClear', 'IPythonCellClose', 'IPythonCellRestart'] }
+Plug 'hanschen/vim-ipython-cell', { 'on': ['IPythonCellRun', 'IPythonCellRunTime', 'IPythonCellClear', 'IPythonCellClose', 'IPythonCellRestart'] }
 Plug 'pixelneo/vim-python-docstring', { 'for': 'python' }
 Plug 'preservim/vim-markdown'
 Plug 'img-paste-devs/img-paste.vim', { 'for': 'markdown' }
@@ -133,6 +133,7 @@ set switchbuf=useopen,usetab,newtab
 set stal=2
 set laststatus=2
 set updatetime=300
+set noshowcmd
 set redrawtime=10000
 set shortmess-=S        " show search match count
 set diffopt+=iwhiteall,filler
@@ -223,9 +224,6 @@ highlight CocFloatBorder ctermbg=236 guibg=#32302f ctermfg=241 guifg=#665c54
 highlight CocMenuSel ctermbg=239 guibg=#504945
 highlight CocFloatSbar ctermbg=237 guibg=#3c3836
 highlight CocFloatThumb ctermbg=241 guibg=#665c54
-highlight link CocWarningSign GruvboxYellowSign
-highlight link CocInfoSign GruvboxBlueSign
-highlight link CocHintSign GruvboxBlueSign
 
 """ Terminal codes: italics, cursor shape, cursorline in insert mode
 let &t_ZH = "\e[3m"
@@ -282,8 +280,6 @@ nmap <M-j> mz:m+<cr>`z
 nmap <M-k> mz:m-2<cr>`z
 vmap <M-j> :m'>+<cr>`<my`>mzgv`yo`z
 vmap <M-k> :m'<-2<cr>`>my`<mzgv`yo`z
-map <leader>pp :setlocal paste!<cr>
-map <leader>x :e ~/buffer.md<cr>
 iab xdate <C-r>=strftime("%d/%m/%y %H:%M:%S")<cr>
 
 " Inner/around slashes text objects
@@ -324,7 +320,6 @@ map <leader>s? z=
 
 " Quickfix
 map <leader>cc :botright cope<cr>
-map <leader>co ggVGy:tabnew<cr>:set syntax=qf<cr>pgg
 map <leader>n :cn<cr>
 autocmd vimrc BufReadPost quickfix nnoremap <buffer> <CR> <CR>
 
@@ -339,8 +334,8 @@ map <F5> :call CompileRun()<CR>
 imap <F5> <Esc>:call CompileRun()<CR>
 vmap <F5> <Esc>:call CompileRun()<CR>
 
-" Terminal: Ctrl-b to scroll
-tnoremap <c-b> <c-\><c-n>
+" Terminal: Esc Esc to scroll
+tnoremap <Esc><Esc> <c-\><c-n>
 
 " Command-line editing
 cno $h e ~/
@@ -348,9 +343,6 @@ cno $d e ~/Desktop/
 cno $j e ./
 cno $c e <C-\>eCurrentFileDir("e")<cr>
 cno $q <C-\>eDeleteTillSlash()<cr>
-cnoremap <C-A> <Home>
-cnoremap <C-E> <End>
-cnoremap <C-K> <C-U>
 cnoremap <C-P> <Up>
 cnoremap <C-N> <Down>
 
@@ -481,6 +473,8 @@ autocmd vimrc BufWritePre * call s:TrimWhitespace()
 
 """ coc.nvim (settings in ~/.vim/coc-settings.json)
 let g:coc_disable_startup_warning = 1
+let g:coc_status_error_sign = "\uf467 "
+let g:coc_status_warning_sign = "\uf421 "
 let g:coc_global_extensions = ['coc-clangd', 'coc-pyright', 'coc-markdownlint', 'coc-sh']
 
 " Tab / S-Tab navigate the completion menu, Enter accepts
@@ -499,12 +493,14 @@ function! CheckBackspace() abort
 endfunction
 
 " Diagnostics and code navigation
-function! s:DiagJump(action) abort
-  call CocAction(a:action)
+function! s:DiagJump(...) abort
+  call call('CocAction', a:000)
   redraw
 endfunction
 nnoremap <silent> [g :call <SID>DiagJump('diagnosticPrevious')<CR>
 nnoremap <silent> ]g :call <SID>DiagJump('diagnosticNext')<CR>
+nnoremap <silent> [e :call <SID>DiagJump('diagnosticPrevious', 'error')<CR>
+nnoremap <silent> ]e :call <SID>DiagJump('diagnosticNext', 'error')<CR>
 nmap <silent> gl <Plug>(coc-diagnostic-info)
 nmap <silent> gd <Plug>(coc-definition)
 nmap <silent> gy <Plug>(coc-type-definition)
@@ -628,9 +624,6 @@ else
     nnoremap <silent> - :Yazi<cr>
 endif
 
-""" vim-copy-as-rtf
-let g:copy_as_rtf_silence_on_errors = 1
-
 """ vim-ai
 let s:litellm = {'endpoint_url': 'https://litellm.oit.duke.edu/v1/chat/completions', 'model': 'gpt-6-sol'}
 let g:vim_ai_complete = {'options': copy(s:litellm)}
@@ -650,7 +643,6 @@ let g:python_style = 'numpy'
 let g:slime_target = "vimterminal"
 let g:slime_python_ipython = 1
 let g:slime_dont_ask_default = 1
-let g:ipython_cell_delimit_cells_by = "marks"
 
 function! s:PythonMaps() abort
   " Start IPython in a vertical / horizontal split
@@ -658,8 +650,6 @@ function! s:PythonMaps() abort
   nnoremap <buffer> <Leader>s :term <CR> ipython --matplotlib<CR> <c-w><c-p> :SlimeConfig <CR>
   nnoremap <buffer> <Leader>r :IPythonCellRun<CR>
   nnoremap <buffer> <Leader>R :IPythonCellRunTime<CR>
-  nnoremap <buffer> <Leader>c :IPythonCellExecuteCell<CR>
-  nnoremap <buffer> <Leader>C :IPythonCellExecuteCellJump<CR>
   nnoremap <buffer> <Leader>l :IPythonCellClear<CR>
   nnoremap <buffer> <Leader>x :IPythonCellClose<CR>
   nnoremap <buffer> <Leader>qq :IPythonCellRestart<CR>

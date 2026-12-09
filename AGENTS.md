@@ -7,6 +7,7 @@ Guidance for coding agents working in this repository. Human-facing setup notes 
 - This repository is public on GitHub. Never commit credentials, tokens, private keys, or hostnames and usernames that aren't already here. `.pypirc` is gitignored for this reason.
 - Do not stage or commit. The owner commits.
 - Scripts hardcode `/Users/ukh/...` paths in places. Keep that unless asked to make something portable.
+- When you add, change or remove a mapping in `configs/vim/.vimrc` or a binding in `configs/tmux.conf`, update `configs/vim/KEYS.md` or `configs/tmux-KEYS.md` to match.
 
 ## Layout
 
