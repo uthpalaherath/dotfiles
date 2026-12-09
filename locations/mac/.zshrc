@@ -4,15 +4,24 @@
 #------------------------------------------- INITIALIZATION -------------------------------------------
 
 # Completion
-bindkey -e
 autoload -Uz compinit && compinit
+
+# vi mode
+bindkey -v
+KEYTIMEOUT=1
+bindkey '^?' backward-delete-char '^H' backward-delete-char
+bindkey '^[[A' history-beginning-search-backward '^[[B' history-beginning-search-forward
+zle-keymap-select() { [[ $KEYMAP == vicmd ]] && printf '\e[2 q' || printf '\e[6 q' }
+zle-line-init() { printf '\e[6 q' }
+zle -N zle-keymap-select
+zle -N zle-line-init
+
+# Set up fzf key bindings and fuzzy completion
+eval "$(fzf --zsh)"
 
 # Colors for ls and grep
 export CLICOLOR=1
 alias grep='grep --color=auto'
-
-# Set up fzf key bindings and fuzzy completion
-eval "$(fzf --zsh)"
 
 # Memory
 ulimit -s hard
@@ -73,11 +82,6 @@ rgf() {
         fzf --ansi --delimiter : --preview 'bat --color=always --style=numbers --highlight-line {2} {1}' --preview-window '+{2}/2') || return
   vim "+$(cut -d: -f2 <<< "$sel")" "${sel%%:*}"
 }
-
-# zsh-vi-mode
-source $(brew --prefix)/opt/zsh-vi-mode/share/zsh-vi-mode/zsh-vi-mode.plugin.zsh
-ZVM_SYSTEM_CLIPBOARD_ENABLED=true
-ZVM_CLIPBOARD_USE_OSC52=true
 
 # Perl warning fix
 export LC_CTYPE=en_US.UTF-8

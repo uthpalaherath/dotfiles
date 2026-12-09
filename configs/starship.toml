@@ -79,3 +79,4 @@ format = "[ exit $status](fg:red) "
 [character]
 success_symbol = "[\\$](fg:gray)"
 error_symbol = "[\\$](fg:red)"
+vimcmd_symbol = "[❮](bold fg:64)"

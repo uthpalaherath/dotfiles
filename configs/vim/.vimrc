@@ -37,7 +37,7 @@ Plug 'airblade/vim-gitgutter'
 Plug 'zivyangll/git-blame.vim'
 
 " UI
-Plug 'morhetz/gruvbox'
+Plug 'sainnhe/everforest'
 Plug 'itchyny/lightline.vim'
 Plug 'Yggdroot/indentLine'
 Plug 'preservim/nerdtree'
@@ -202,28 +202,20 @@ if has('termguicolors') && exists('$COLORTERM') && $COLORTERM =~? 'truecolor\|24
   set termguicolors
 endif
 
-let g:gruvbox_italic = 1
-let g:gruvbox_use_italic = 1
-let g:gruvbox_contrast_dark = "medium"
-let g:gruvbox_sign_column = 'bg0'   " no box behind coc/gitgutter signs
-silent! colorscheme gruvbox
+let g:everforest_background = 'hard'
+let g:everforest_colors_override = {'bg0': ['#282828', '235']}
+let g:everforest_enable_italic = 1
+let g:everforest_sign_column_background = 'none'
+let g:everforest_better_performance = 1
 
-highlight clear SignColumn
-highlight LineNr ctermbg=235 ctermfg=241
-highlight GitGutterAdd ctermfg=2 guifg=#008000
-highlight GitGutterChange ctermfg=3 guifg=#808000
-highlight GitGutterDelete ctermfg=1 guifg=#800000
-highlight GitGutterChangeDelete ctermfg=4 guifg=#000080
-" Changed lines get a highlighted line number, without the CursorLineNr box
-for s:g in ['GitGutterAddLineNr', 'GitGutterChangeLineNr', 'GitGutterDeleteLineNr', 'GitGutterChangeDeleteLineNr']
-  execute 'highlight' s:g 'ctermfg=214 guifg=#fabd2f ctermbg=NONE guibg=NONE'
-endfor
-highlight Directory guifg=#FF0000 ctermfg=blue
-highlight CocFloating ctermbg=236 guibg=#32302f ctermfg=223 guifg=#ebdbb2
-highlight CocFloatBorder ctermbg=236 guibg=#32302f ctermfg=241 guifg=#665c54
-highlight CocMenuSel ctermbg=239 guibg=#504945
-highlight CocFloatSbar ctermbg=237 guibg=#3c3836
-highlight CocFloatThumb ctermbg=241 guibg=#665c54
+function! s:EverforestOverrides() abort
+  let l:p = everforest#get_palette(g:everforest_background, {})
+  for l:g in ['GitGutterAddLineNr', 'GitGutterChangeLineNr', 'GitGutterDeleteLineNr', 'GitGutterChangeDeleteLineNr']
+    call everforest#highlight(l:g, l:p.yellow, l:p.none)
+  endfor
+endfunction
+autocmd vimrc ColorScheme everforest call s:EverforestOverrides()
+silent! colorscheme everforest
 
 """ Terminal codes: italics, cursor shape, cursorline in insert mode
 let &t_ZH = "\e[3m"
@@ -427,7 +419,7 @@ endfunction
 autocmd vimrc User CocStatusChange,CocDiagnosticChange call lightline#update()
 
 let g:lightline = {
-      \ 'colorscheme': 'wombat',
+      \ 'colorscheme': 'everforest',
       \ 'active': {
       \   'left': [ ['mode', 'paste'],
       \             ['fugitive', 'readonly', 'filename', 'modified'] ],
