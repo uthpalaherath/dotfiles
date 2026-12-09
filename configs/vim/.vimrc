@@ -501,7 +501,7 @@ nnoremap <silent> [g :call <SID>DiagJump('diagnosticPrevious')<CR>
 nnoremap <silent> ]g :call <SID>DiagJump('diagnosticNext')<CR>
 nnoremap <silent> [e :call <SID>DiagJump('diagnosticPrevious', 'error')<CR>
 nnoremap <silent> ]e :call <SID>DiagJump('diagnosticNext', 'error')<CR>
-nmap <silent> gl <Plug>(coc-diagnostic-info)
+nnoremap <silent> gl :call CocActionAsync("diagnosticInfo", "float")<CR>
 nmap <silent> gd <Plug>(coc-definition)
 nmap <silent> gy <Plug>(coc-type-definition)
 nmap <silent> gi <Plug>(coc-implementation)
