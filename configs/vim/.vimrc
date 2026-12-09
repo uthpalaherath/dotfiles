@@ -45,7 +45,6 @@ Plug 'Xuyuanp/nerdtree-git-plugin'
 Plug 'tiagofumo/vim-nerdtree-syntax-highlight'
 
 " Linting, completion, search, AI
-Plug 'dense-analysis/ale'
 Plug 'neoclide/coc.nvim', {'branch': 'release'}
 Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'junegunn/fzf.vim'
@@ -64,7 +63,7 @@ Plug 'chriszarate/yazi.vim', { 'on': ['Yazi'] }
 
 " Filetype-specific plugins
 Plug 'jpalardy/vim-slime', { 'for': 'python' }
-Plug 'hanschen/vim-ipython-cell', { 'for': 'python' }
+Plug 'hanschen/vim-ipython-cell', { 'on': ['IPythonCellRun', 'IPythonCellRunTime', 'IPythonCellExecuteCell', 'IPythonCellExecuteCellJump', 'IPythonCellClear', 'IPythonCellClose', 'IPythonCellRestart'] }
 Plug 'pixelneo/vim-python-docstring', { 'for': 'python' }
 Plug 'preservim/vim-markdown'
 Plug 'img-paste-devs/img-paste.vim', { 'for': 'markdown' }
@@ -74,7 +73,6 @@ Plug 'iamcco/markdown-preview.nvim', { 'do': 'cd app && npx --yes yarn install',
 Plug 'kshenoy/vim-signature'
 Plug 'psliwka/vim-smoothie'
 Plug 'jeffkreeftmeijer/vim-numbertoggle'
-Plug 'uthpalaherath/vim-copy-as-rtf'
 Plug 'ryanoasis/vim-devicons'
 Plug 'ConradIrwin/vim-bracketed-paste'
 
@@ -206,7 +204,7 @@ endif
 let g:gruvbox_italic = 1
 let g:gruvbox_use_italic = 1
 let g:gruvbox_contrast_dark = "medium"
-let g:gruvbox_sign_column = 'bg0'   " no box behind ALE/coc/gitgutter signs
+let g:gruvbox_sign_column = 'bg0'   " no box behind coc/gitgutter signs
 silent! colorscheme gruvbox
 
 highlight clear SignColumn
@@ -220,12 +218,14 @@ for s:g in ['GitGutterAddLineNr', 'GitGutterChangeLineNr', 'GitGutterDeleteLineN
   execute 'highlight' s:g 'ctermfg=214 guifg=#fabd2f ctermbg=NONE guibg=NONE'
 endfor
 highlight Directory guifg=#FF0000 ctermfg=blue
-highlight CocFloating ctermbg=238 guibg=#444444 ctermfg=Gray guifg=Gray
-highlight CocMenuSel ctermbg=240 guibg=#585858
-highlight link CocErrorSign ALEErrorSign
-highlight link CocWarningSign ALEWarningSign
-highlight link CocInfoSign ALEInfoSign
-highlight link CocHintSign ALEInfoSign
+highlight CocFloating ctermbg=236 guibg=#32302f ctermfg=223 guifg=#ebdbb2
+highlight CocFloatBorder ctermbg=236 guibg=#32302f ctermfg=241 guifg=#665c54
+highlight CocMenuSel ctermbg=239 guibg=#504945
+highlight CocFloatSbar ctermbg=237 guibg=#3c3836
+highlight CocFloatThumb ctermbg=241 guibg=#665c54
+highlight link CocWarningSign GruvboxYellowSign
+highlight link CocInfoSign GruvboxBlueSign
+highlight link CocHintSign GruvboxBlueSign
 
 """ Terminal codes: italics, cursor shape, cursorline in insert mode
 let &t_ZH = "\e[3m"
@@ -469,25 +469,19 @@ let g:AutoPairs = {'(':')', '[':']', '{':'}',"'":"'",'"':'"', '```':'```', '"""'
 let g:indentLine_char = '│'
 let g:indentLine_fileTypeExclude = ['markdown','tex']
 
-""" ALE
-let g:ale_disable_lsp = 1
-let g:ale_virtualtext_cursor = 0
-let g:ale_set_highlights = 0
-let g:ale_lint_on_enter = 0
-let g:ale_lint_on_text_changed = 'never'
-let g:ale_linters = {'python':[], 'tex':['chktex', 'vale'], 'markdown':['markdownlint', 'vale']}
-let g:ale_markdown_markdownlint_options = '--disable MD013'
-let g:ale_javascript_prettier_options = '--tab-width 4'
-let g:ale_fixers = {'*':['remove_trailing_lines', 'trim_whitespace'], 'python':['ruff_format']}
-let g:ale_fix_on_save = 1
-let g:ale_pattern_options = {'\.tex$': {'ale_enabled': 0}}
-let g:ale_sign_error = '•'
-let g:ale_sign_warning = '.'
-nmap <silent> <leader>a <Plug>(ale_next_wrap)
+""" Trim trailing whitespace and trailing blank lines on save
+function! s:TrimWhitespace() abort
+  if &binary || !&modifiable | return | endif
+  let l:view = winsaveview()
+  keeppatterns %s/\s\+$//e
+  keeppatterns %s/\($\n\s*\)\+\%$//e
+  call winrestview(l:view)
+endfunction
+autocmd vimrc BufWritePre * call s:TrimWhitespace()
 
 """ coc.nvim (settings in ~/.vim/coc-settings.json)
 let g:coc_disable_startup_warning = 1
-let g:coc_global_extensions = ['coc-clangd', 'coc-pyright']
+let g:coc_global_extensions = ['coc-clangd', 'coc-pyright', 'coc-markdownlint']
 
 " Tab / S-Tab navigate the completion menu, Enter accepts
 inoremap <silent><expr> <TAB>
@@ -505,8 +499,13 @@ function! CheckBackspace() abort
 endfunction
 
 " Diagnostics and code navigation
-nmap <silent> [g <Plug>(coc-diagnostic-prev)
-nmap <silent> ]g <Plug>(coc-diagnostic-next)
+function! s:DiagJump(action) abort
+  call CocAction(a:action)
+  redraw
+endfunction
+nnoremap <silent> [g :call <SID>DiagJump('diagnosticPrevious')<CR>
+nnoremap <silent> ]g :call <SID>DiagJump('diagnosticNext')<CR>
+nmap <silent> gl <Plug>(coc-diagnostic-info)
 nmap <silent> gd <Plug>(coc-definition)
 nmap <silent> gy <Plug>(coc-type-definition)
 nmap <silent> gi <Plug>(coc-implementation)

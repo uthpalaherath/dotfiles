@@ -5,8 +5,24 @@
   "diagnostic.hintSign": ".",
   "diagnostic.checkCurrentLine": true,
   "diagnostic.messageTarget": "echo",
+  "hover.floatConfig": { "border": true, "rounded": true, "maxWidth": 90, "maxHeight": 25 },
+  "signature.floatConfig": { "border": true, "rounded": true },
+  "diagnostic.floatConfig": { "border": true, "rounded": true, "maxWidth": 90 },
+  "suggest.floatConfig": { "border": true, "rounded": true },
+  "suggest.pumFloatConfig": { "border": true, "rounded": true },
   "suggest.snippetIndicator": "",
   "suggest.noselect": true,
+
+  "python.formatting.provider": "none",
+  "[python]": {
+    "coc.preferences.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll.ruff": "always",
+      "source.organizeImports.ruff": "always"
+    }
+  },
+
+  "markdownlint.config": { "MD013": false },
 
   "pyright.inlayHints.functionReturnTypes": false,
   "pyright.inlayHints.variableTypes": false,
@@ -29,6 +45,10 @@
            }
          }
        }
+     },
+     "vale": {
+       "command": "vale-ls",
+       "filetypes": ["markdown", "tex"]
      },
      "fortran": {
        "command": "fortls",
