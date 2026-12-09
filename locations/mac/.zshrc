@@ -10,6 +10,7 @@ autoload -Uz compinit && compinit
 bindkey -v
 KEYTIMEOUT=1
 bindkey '^?' backward-delete-char '^H' backward-delete-char
+bindkey '^A' beginning-of-line '^E' end-of-line
 bindkey '^[[A' history-beginning-search-backward '^[[B' history-beginning-search-forward
 zle-keymap-select() { [[ $KEYMAP == vicmd ]] && printf '\e[2 q' || printf '\e[6 q' }
 zle-line-init() { printf '\e[6 q' }
