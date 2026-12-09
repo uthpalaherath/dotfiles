@@ -481,7 +481,7 @@ autocmd vimrc BufWritePre * call s:TrimWhitespace()
 
 """ coc.nvim (settings in ~/.vim/coc-settings.json)
 let g:coc_disable_startup_warning = 1
-let g:coc_global_extensions = ['coc-clangd', 'coc-pyright', 'coc-markdownlint']
+let g:coc_global_extensions = ['coc-clangd', 'coc-pyright', 'coc-markdownlint', 'coc-sh']
 
 " Tab / S-Tab navigate the completion menu, Enter accepts
 inoremap <silent><expr> <TAB>
