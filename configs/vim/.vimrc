@@ -4,7 +4,7 @@
 " Plugins are managed by vim-plug and installed to ~/.vim/plugged.
 " :PlugUpdate updates plugins, :PlugClean removes unlisted ones, :PlugUpgrade updates vim-plug.
 "
-" author: Uthpala Herath
+" Author: Uthpala Herath
 
 set encoding=utf-8
 scriptencoding utf-8
@@ -132,7 +132,7 @@ set splitbelow
 set switchbuf=useopen,usetab,newtab
 set stal=2
 set laststatus=2
-set fillchars=vert:│,eob:\ 
+set fillchars=vert:│,eob:\
 set updatetime=300
 set noshowcmd
 set redrawtime=10000
@@ -211,10 +211,9 @@ let g:everforest_better_performance = 1
 
 function! s:EverforestOverrides() abort
   let l:p = everforest#get_palette(g:everforest_background, {})
-  for l:g in ['GitGutterAddLineNr', 'GitGutterChangeLineNr', 'GitGutterDeleteLineNr', 'GitGutterChangeDeleteLineNr']
-    call everforest#highlight(l:g, l:p.yellow, l:p.none)
-  endfor
   call everforest#highlight('CocMenuSel', l:p.none, l:p.bg4)
+  call everforest#highlight('GitGutterChange', l:p.yellow, l:p.none)
+  call everforest#highlight('GitGutterChangeDelete', l:p.yellow, l:p.none)
 endfunction
 autocmd vimrc ColorScheme everforest call s:EverforestOverrides()
 silent! colorscheme everforest
@@ -586,7 +585,11 @@ autocmd vimrc BufEnter * if (winnr("$") == 1 && exists("b:NERDTree") && b:NERDTr
 
 """ gitgutter
 let g:gitgutter_override_sign_column_highlight = 0
-let g:gitgutter_highlight_linenrs = 1
+let g:gitgutter_sign_added = '▎'
+let g:gitgutter_sign_modified = '▎'
+let g:gitgutter_sign_removed = '▁'
+let g:gitgutter_sign_removed_first_line = '▔'
+let g:gitgutter_sign_modified_removed = '▎'
 let g:gitgutter_preview_win_floating = 0
 let g:gitgutter_diff_args = '-w'
 nmap ]h <Plug>(GitGutterNextHunk)
