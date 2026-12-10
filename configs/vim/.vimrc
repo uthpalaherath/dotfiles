@@ -121,9 +121,9 @@ if has("gui_macvim")
 endif
 set display=lastline    " show as much as possible of a wrapped last line, not just @
 set number
+set numberwidth=3
 set conceallevel=2
-set foldcolumn=1
-set signcolumn=yes      " keep text from shifting when signs appear
+set signcolumn=auto
 set lbr
 set tw=500
 set wrap
@@ -439,6 +439,10 @@ let g:lightline = {
       \ 'separator': { 'left': ' ', 'right': ' ' },
       \ 'subseparator': { 'left': ' ', 'right': ' ' }
       \ }
+let s:p = everforest#get_palette(g:everforest_background, {})
+let s:lp = g:lightline#colorscheme#everforest#palette
+let s:lp.tabline.tabsel = [[s:p.green[0], s:p.bg3[0], s:p.green[1], s:p.bg3[1], 'bold']]
+let s:lp.tabline.right = s:lp.tabline.left
 
 """ vim-yankstack
 let g:yankstack_yank_keys = ['y', 'd']

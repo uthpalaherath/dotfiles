@@ -233,21 +233,12 @@ alias play='asciinema play'
 alias astream='asciinema stream -r'
 alias asession='asciinema session -r'
 
-# WVU Connections
-alias spruce="ssh -tY ukh0001@ssh.wvu.edu 'ssh -Y ukh0001@spruce.hpc.wvu.edu'"
+# SSH Connections
 alias thorny="ssh -tY ukh0001@ssh.wvu.edu 'ssh -Y ukh0001@trcis001.hpc.wvu.edu'"
 alias whitehall="ssh -tY ukh0001@ssh.wvu.edu 'ssh -Y ukh0001@157.182.3.76'"
 alias whitehall2="ssh -tY ukh0001@ssh.wvu.edu 'ssh -Y ukh0001@157.182.3.75'"
 alias whitehall3="ssh -tY ukh0001@ssh.wvu.edu 'ssh -Y ukh0001@157.182.3.77'"
 alias romeronas="ssh -tY ukh0001@ssh.wvu.edu 'ssh -Y ukh0001@romeronas.wvu-ad.wvu.edu'"
-
-# Mounting HPC drives without ssh options
-alias mount_spruce="umount ~/HPC/spruce/home; sshfs -o allow_other,defer_permissions,auto_cache,follow_symlinks ukh0001@spruce.hpc.wvu.edu: ~/HPC/spruce/home"
-alias mount_thorny="umount ~/HPC/thorny/home; sshfs trcis001.hpc.wvu.edu: ~/HPC/thorny/home/ -o allow_other,defer_permissions,auto_cache,follow_symlinks,ssh_command='ssh -t ukh0001@ssh.wvu.edu ssh'"
-alias mount_whitehall="umount ~/HPC/whitehall/home; sshfs ukh0001@157.182.3.76: ~/HPC/whitehall/home -o allow_other,defer_permissions,auto_cache,follow_symlinks,ssh_command='ssh -t ukh0001@ssh.wvu.edu ssh'"
-alias mount_romeronas="umount ~/HPC/romeronas/home; sshfs ukh0001@romeronas.wvu-ad.wvu.edu: ~/HPC/romeronas/home -o allow_other,defer_permissions,auto_cache,follow_symlinks,ssh_command='ssh -t ukh0001@ssh.wvu.edu ssh'"
-
-# Other ssh connections
 alias bridges2="ssh -Y uthpala@bridges2.psc.edu"
 alias stampede3="ssh -Y uthpala@stampede3.tacc.utexas.edu"
 alias timewarp='ssh -Y ukh@timewarp-02.egr.duke.edu'
@@ -259,7 +250,10 @@ alias dcc="ssh -Y ukh@dcc-login-01.oit.duke.edu"
 alias dccsched="ssh -Y dcc-sched-01.rc.duke.edu"
 alias ncshare="ssh -Y uherathmudiyanselage1@login.ncshare.org"
 
-# Mounting drives
+# Mounting HPC
+alias mount_thorny="umount ~/HPC/thorny/home; sshfs trcis001.hpc.wvu.edu: ~/HPC/thorny/home/ -o allow_other,defer_permissions,auto_cache,follow_symlinks,ssh_command='ssh -t ukh0001@ssh.wvu.edu ssh'"
+alias mount_whitehall="umount ~/HPC/whitehall/home; sshfs ukh0001@157.182.3.76: ~/HPC/whitehall/home -o allow_other,defer_permissions,auto_cache,follow_symlinks,ssh_command='ssh -t ukh0001@ssh.wvu.edu ssh'"
+alias mount_romeronas="umount ~/HPC/romeronas/home; sshfs ukh0001@romeronas.wvu-ad.wvu.edu: ~/HPC/romeronas/home -o allow_other,defer_permissions,auto_cache,follow_symlinks,ssh_command='ssh -t ukh0001@ssh.wvu.edu ssh'"
 alias mount_bridges2="umount ~/HPC/bridges2; sshfs -o allow_other,defer_permissions,auto_cache,follow_symlinks uthpala@data.bridges2.psc.edu: ~/HPC/bridges2"
 alias mount_stampede3="umount ~/HPC/stampede3; sshfs -o allow_other,defer_permissions,auto_cache,follow_symlinks uthpala@stampede3.tacc.utexas.edu: ~/HPC/stampede3"
 alias mount_timewarp="umount ~/HPC/timewarp; sshfs -o allow_other,defer_permissions,auto_cache,follow_symlinks ukh@timewarp-02.egr.duke.edu: ~/HPC/timewarp"
@@ -285,9 +279,6 @@ alias db="mariadb -u uthpala -p'uthpala1234'"
 
 # delete all .DS_Store files
 alias cleands="find . -name ".DS_Store" -type f -delete"
-
-# cleanup cache
-alias cleanup="rm -rf ~/Library/Caches/ ~/Library/Logs /Library/Caches/ /System/Library/Caches/ /Library/Logs/"
 
 # Folder shortcuts
 alias box="cd /Users/ukh/Library/CloudStorage/Box-Box"
