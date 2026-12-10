@@ -214,6 +214,7 @@ function! s:EverforestOverrides() abort
   for l:g in ['GitGutterAddLineNr', 'GitGutterChangeLineNr', 'GitGutterDeleteLineNr', 'GitGutterChangeDeleteLineNr']
     call everforest#highlight(l:g, l:p.yellow, l:p.none)
   endfor
+  call everforest#highlight('CocMenuSel', l:p.none, l:p.bg4)
 endfunction
 autocmd vimrc ColorScheme everforest call s:EverforestOverrides()
 silent! colorscheme everforest
