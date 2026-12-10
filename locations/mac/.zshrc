@@ -3,6 +3,9 @@
 
 #------------------------------------------- INITIALIZATION -------------------------------------------
 
+# Deduplicate entries in PATH
+typeset -U PATH path
+
 # Completion
 autoload -Uz compinit && compinit
 
@@ -193,10 +196,11 @@ export PATH="/Users/ukh/apps/FHIaims/utilities/:$PATH"
 export SPECIES_DEFAULTS="/Users/ukh/apps/FHIaims/species_defaults/"
 export AIMS_SPECIES_DEFAULTS="/Users/ukh/apps/FHIaims/species_defaults/"
 
-# nodejs
+# NVM
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
-[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" --no-use
+path=($NVM_DIR/versions/node/*/bin(nOn[1]) $path)
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 export PATH="$HOME/.yarn/bin:$HOME/.config/yarn/global/node_modules/.bin:$PATH"
 
 # ruby
@@ -298,8 +302,8 @@ alias vault="cd '/Users/ukh/Library/Mobile Documents/iCloud~md~obsidian/Document
 command -v starship >/dev/null && eval "$(starship init zsh)"
 
 # plugins
-source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 
 #------------------------------------------- TMUX -------------------------------------------
 
