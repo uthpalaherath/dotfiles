@@ -63,9 +63,9 @@ export PYTHONDONTWRITEBYTECODE=1
 
 #FZF
 export FZF_DEFAULT_COMMAND='rg --files --follow --type-not sql'
-export FZF_DEFAULT_OPTS="--preview 'bat --color=always --style=numbers {} 2>/dev/null || cat {} 2>/dev/null || tree -C {}'"
+export FZF_CTRL_T_OPTS="--preview 'bat --color=always --style=numbers {} 2>/dev/null || cat {} 2>/dev/null || tree -C {}'"
+export FZF_COMPLETION_OPTS="$FZF_CTRL_T_OPTS"
 export FZF_CTRL_R_OPTS="
-  --preview 'echo {}' --preview-window 'hidden'
   --bind 'ctrl-y:execute-silent(echo -n {2..} | pbcopy)+abort'
   --color header:italic
   --header 'Press CTRL-Y to copy command into clipboard'"

@@ -132,6 +132,7 @@ set splitbelow
 set switchbuf=useopen,usetab,newtab
 set stal=2
 set laststatus=2
+set fillchars=vert:│,eob:\ 
 set updatetime=300
 set noshowcmd
 set redrawtime=10000
