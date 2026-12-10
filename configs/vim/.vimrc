@@ -132,7 +132,7 @@ set splitbelow
 set switchbuf=useopen,usetab,newtab
 set stal=2
 set laststatus=2
-set fillchars=vert:│,eob:\
+set fillchars=eob:\ ,vert:│
 set updatetime=300
 set noshowcmd
 set redrawtime=10000
@@ -225,8 +225,9 @@ let &t_SI = "\e[6 q"
 let &t_EI = "\e[2 q"
 set guicursor+=a:blinkon0
 autocmd vimrc VimLeave * silent !printf '\e[6 q'
-autocmd vimrc InsertEnter * set cul
-autocmd vimrc InsertLeave * set nocul
+set cursorline cursorlineopt=number
+autocmd vimrc InsertEnter * set cursorlineopt=both
+autocmd vimrc InsertLeave * set cursorlineopt=number
 
 """ Mappings
 nmap <leader>w :w!<cr>
