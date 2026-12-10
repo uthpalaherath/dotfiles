@@ -152,7 +152,7 @@ alias sched="ssh ncadmin@scheduler-01"
 #------------------------------------------- MODULES -------------------------------------------
 
 # Compiler
-source /hpc/home/uherathmudiyanselage1/intel/oneapi/setvars.sh --force > /dev/null
+# source /hpc/home/uherathmudiyanselage1/intel/oneapi/setvars.sh --force > /dev/null
 
 #------------------------------------------- FUNCTIONS -------------------------------------------
 
