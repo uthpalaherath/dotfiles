@@ -694,7 +694,7 @@ let g:pencil#wrapModeDefault = 'soft'
 autocmd vimrc FileType markdown,tex setlocal spell nonumber norelativenumber
 autocmd vimrc FileType markdown,tex call pencil#init() | call litecorrect#init() | call textobj#sentence#init()
 autocmd vimrc FileType markdown setlocal nomodeline     " Hugo Markdown files fix
-autocmd vimrc FileType tex GitGutterBufferDisable
+" autocmd vimrc FileType tex GitGutterBufferDisable
 
 """ vimtex
 let g:tex_flavor = 'latex'
