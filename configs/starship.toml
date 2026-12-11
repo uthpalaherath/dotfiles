@@ -2,7 +2,7 @@
 # - Uthpala Herath
 
 add_newline = true
-command_timeout = 1000
+command_timeout = 3000
 scan_timeout = 10
 palette = "honukai"
 format = """
