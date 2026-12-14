@@ -23,7 +23,7 @@ ACCOUNT=""
 
 usage() {
   echo "Usage: $0 -u USER -r PARTITION [-S STARTDATE] [-E ENDDATE] [-A ACCOUNT[,ACCOUNT...]]"
-  echo "Example: $0 -u ukh -r gpu-hp -S 2026-11-01 -E 2026-12-01 -A chem"
+  echo "Example: $0 -u ukh -r h200-hp -S 2026-11-01 -E 2026-12-01 -A rescomp"
 }
 
 while [[ $# -gt 0 ]]; do
