@@ -3,6 +3,7 @@
 #
 # GPU-hours a user consumed on a partition within a time window. Jobs that
 # overlap the window are truncated to it, and running jobs count up to END.
+# Earlier runs of requeued jobs (-D) are included.
 #
 # Usage:
 #   user_gpu_hours.sh -u USER -r PARTITION [-S STARTDATE] [-E ENDDATE] [-A ACCOUNT[,ACCOUNT...]]
@@ -10,7 +11,7 @@
 #   -S defaults to today, -E to now. Without -A, all of the user's accounts count.
 #
 # Example:
-#   user_gpu_hours.sh -u ukh -r gpu-hp -S 2026-11-01 -E 2026-12-01 -A chem
+#   user_gpu_hours.sh -u ukh -r h200-hp -S 2026-11-01 -E 2026-12-01 -A rescomp
 
 set -euo pipefail
 
@@ -43,8 +44,8 @@ if [[ -z "$USER_NAME" || -z "$PART" ]]; then
   exit 2
 fi
 
-SACCT_CMD=(sacct -X -T -n -P -a -u "$USER_NAME" -r "$PART" -S "$START" -E "$END"
-           -s CD,F,TO,CA,OOM,NF,PR,R -o JobID,ElapsedRaw,AllocTRES)
+SACCT_CMD=(sacct -X -D -T -n -P -a -u "$USER_NAME" -r "$PART" -S "$START" -E "$END"
+           -o JobID,ElapsedRaw,AllocTRES)
 if [[ -n "$ACCOUNT" ]]; then
   SACCT_CMD+=(-A "$ACCOUNT")
 fi
