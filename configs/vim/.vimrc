@@ -586,6 +586,7 @@ autocmd vimrc BufEnter * if (winnr("$") == 1 && exists("b:NERDTree") && b:NERDTr
 
 """ gitgutter
 let g:gitgutter_override_sign_column_highlight = 0
+let g:gitgutter_sign_priority = 20
 let g:gitgutter_sign_added = '▎'
 let g:gitgutter_sign_modified = '▎'
 let g:gitgutter_sign_removed = '▁'
