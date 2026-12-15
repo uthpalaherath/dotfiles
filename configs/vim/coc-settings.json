@@ -5,11 +5,13 @@
   "diagnostic.hintSign": "•",
   "diagnostic.checkCurrentLine": true,
   "diagnostic.messageTarget": "echo",
+
   "hover.floatConfig": { "border": true, "rounded": true, "maxWidth": 90, "maxHeight": 25 },
   "signature.floatConfig": { "border": true, "rounded": true },
   "diagnostic.floatConfig": { "border": true, "rounded": true, "maxWidth": 90 },
   "suggest.floatConfig": { "border": true, "rounded": true },
   "suggest.pumFloatConfig": { "border": true, "rounded": true },
+
   "suggest.snippetIndicator": "",
   "suggest.noselect": true,
 
@@ -22,34 +24,61 @@
     }
   },
 
-  "markdownlint.config": { "MD013": false },
-
   "pyright.inlayHints.functionReturnTypes": false,
   "pyright.inlayHints.variableTypes": false,
   "pyright.inlayHints.parameterTypes": false,
 
-  "languageserver": {
-     "ruff": {
-       "command": "ruff",
-       "args": ["server"],
-       "filetypes": ["python"],
-       "rootPatterns": ["pyproject.toml", "ruff.toml", ".ruff.toml", ".git"],
-       "initializationOptions": {
-         "settings": {
-           "configurationPreference": "filesystemFirst",
-           "lineLength": 88,
-           "lint": {
-             "extendSelect": ["W", "D"],
-             "ignore": ["E203", "E211", "E225", "E251", "E266", "E501",
-                        "D107", "D203", "D212", "D213", "D402", "D413", "D415", "D416", "D417"]
-           }
-         }
-       }
-     },
-     "fortran": {
-       "command": "fortls",
-       "filetypes": ["fortran"],
-       "rootPatterns": [".fortls", ".git", "Makefile"]
-      }
+  "markdownlint.config": { "MD013": false },
+
+  "texlab.chktex.onOpenAndSave": true,
+  "texlab.chktex.onEdit": false,
+  "texlab.latexindent.local": "${userHome}/dotfiles/configs/latexindent.yaml",
+
+  "diagnostic-languageserver.filetypes": { "fortran": "gfortran" },
+  "diagnostic-languageserver.formatFiletypes": { "fortran": "fprettify" },
+  "diagnostic-languageserver.linters": {
+    "gfortran": {
+      "command": "gfortran",
+      "args": ["-fsyntax-only", "-fdiagnostics-plain-output", "-Wall", "-ffree-line-length-none",
+               "-J", "${userHome}/.cache/gfortran-lint", "-I", "${userHome}/.cache/gfortran-lint",
+               "-I", "%dirname", "%tempfile"],
+      "isStdout": false,
+      "isStderr": true,
+      "ignoreExitCode": true,
+      "sourceName": "gfortran",
+      "formatPattern": [
+        "^[^:]+:(\\d+):(\\d+):\\s+(Fatal Error|Error|Warning):\\s+(.*)$",
+        { "line": 1, "column": 2, "security": 3, "message": 4 }
+      ],
+      "securities": { "Fatal Error": "error", "Error": "error", "Warning": "warning" }
     }
+  },
+  "diagnostic-languageserver.formatters": {
+    "fprettify": { "command": "fprettify", "args": ["--silent", "-"] }
+  },
+
+  "languageserver": {
+    "ruff": {
+      "command": "ruff",
+      "args": ["server"],
+      "filetypes": ["python"],
+      "rootPatterns": ["pyproject.toml", "ruff.toml", ".ruff.toml", ".git"],
+      "initializationOptions": {
+        "settings": {
+          "configurationPreference": "filesystemFirst",
+          "lineLength": 88,
+          "lint": {
+            "extendSelect": ["W", "D"],
+            "ignore": ["E203", "E211", "E225", "E251", "E266", "E501",
+                       "D107", "D203", "D212", "D213", "D402", "D413", "D415", "D416", "D417"]
+          }
+        }
+      }
+    },
+    "fortran": {
+      "command": "fortls",
+      "filetypes": ["fortran"],
+      "rootPatterns": [".fortls", ".git", "Makefile"]
+    }
+  }
 }

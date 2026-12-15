@@ -14,6 +14,13 @@ Custom mappings from `configs/vim/.vimrc` plus the plugin defaults worth knowing
 | `gy` | normal | Go to type definition |
 | `gi` | normal | Go to implementation |
 | `gr` | normal | List references |
+| `<leader>cn` | normal | Rename the symbol under the cursor across the project |
+| `<leader>cf` | normal | Format the buffer (ruff, shfmt, clang-format via clangd) |
+| `<leader>cf` | visual | Format the selection (`V<leader>cf` for one line, ruff and clangd only) |
+| `<leader>ca` | normal | Code actions at the cursor, e.g., a ruff or shellcheck fix |
+| `<leader>ca` | visual | Code actions for the selection |
+| `<leader>cl` | normal | Code actions for the current line |
+| `<leader>cq` | normal | Apply the preferred fix on the current line, no menu |
 | `Ctrl-o` / `Ctrl-i` | normal | Jump back / forward (stock Vim) |
 | `Ctrl-d` / `Ctrl-u` | normal, insert, visual | Scroll an open popup, otherwise smooth-scroll |
 | `Tab` / `S-Tab` | insert | Next / previous completion item |
@@ -22,12 +29,13 @@ Custom mappings from `configs/vim/.vimrc` plus the plugin defaults worth knowing
 
 Saving a Python file formats it with ruff, applies ruff fixes, and sorts imports. Every save trims trailing whitespace and trailing blank lines.
 
+Fortran is linted with `gfortran -fsyntax-only -Wall` as you type and formatted by fprettify on `<leader>cf`. Module `.mod` files go to `~/.cache/gfortran-lint`, so open a module's source once before files that `use` it lint cleanly. LaTeX gets texlab diagnostics as you type, chktex warnings on save, and latexindent formatting on `<leader>cf`.
+
 | Command | Action |
 | --- | --- |
 | `:CocDiagnostics` | All diagnostics for the buffer in the location list (`:lnext` / `:lprev` step with "N of M") |
 | `:CocList diagnostics` | Fuzzy list of diagnostics across open buffers |
-| `:call CocAction('format')` | Format the buffer (shfmt for shell, clang-format for C/C++) |
-| `:call CocActionAsync('codeAction', 'cursor')` | Code actions at the cursor, e.g., a ruff or shellcheck fix |
+| `:CocCommand workspace.undo` | Undo the last rename or other multi-file edit |
 
 ## Copilot
 

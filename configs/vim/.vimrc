@@ -166,6 +166,11 @@ endif
 set undodir=~/.vim/undo
 set undofile
 
+" Module cache for the gfortran linter in coc-settings.json
+if !isdirectory(expand('~/.cache/gfortran-lint'))
+  call mkdir(expand('~/.cache/gfortran-lint'), 'p')
+endif
+
 """ Tabs and indentation
 set tabstop=4           " width that a <TAB> character displays as
 set expandtab           " convert <TAB> key-presses to spaces
@@ -470,10 +475,20 @@ endfunction
 autocmd vimrc BufWritePre * call s:TrimWhitespace()
 
 """ coc.nvim (settings in ~/.vim/coc-settings.json)
+" Extensions below install themselves. External tools:
+"   node >= 20.19         coc.nvim itself
+"   ruff                  Python lint and format
+"   shellcheck, shfmt     shell lint and format
+"   clangd                C/C++
+"   fortls, gfortran      Fortran navigation and lint
+"   fprettify             Fortran format
+"   texlab, chktex        LaTeX server and lint
+"   latexindent           LaTeX format
 let g:coc_disable_startup_warning = 1
 let g:coc_status_error_sign = "\uf467 "
 let g:coc_status_warning_sign = "\uf421 "
-let g:coc_global_extensions = ['coc-clangd', 'coc-pyright', 'coc-markdownlint', 'coc-sh']
+let g:coc_global_extensions = ['coc-clangd', 'coc-pyright', 'coc-markdownlint', 'coc-sh',
+      \ 'coc-diagnostic', 'coc-json', 'coc-texlab']
 
 " Tab / S-Tab navigate the completion menu, Enter accepts
 inoremap <silent><expr> <TAB>
@@ -504,6 +519,13 @@ nmap <silent> gd <Plug>(coc-definition)
 nmap <silent> gy <Plug>(coc-type-definition)
 nmap <silent> gi <Plug>(coc-implementation)
 nmap <silent> gr <Plug>(coc-references)
+nmap <leader>cn <Plug>(coc-rename)
+nmap <leader>cf <Plug>(coc-format)
+xmap <leader>cf <Plug>(coc-format-selected)
+nmap <leader>ca <Plug>(coc-codeaction-cursor)
+xmap <leader>ca <Plug>(coc-codeaction-selected)
+nmap <leader>cl <Plug>(coc-codeaction-line)
+nmap <leader>cq <Plug>(coc-fix-current)
 
 " K shows documentation
 nnoremap <silent> K :call ShowDocumentation()<CR>
