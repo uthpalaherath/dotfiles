@@ -213,12 +213,14 @@ let g:everforest_colors_override = {'bg0': ['#282828', '235']}
 let g:everforest_enable_italic = 1
 let g:everforest_sign_column_background = 'none'
 let g:everforest_better_performance = 1
+let g:everforest_float_style = 'blend'
 
 function! s:EverforestOverrides() abort
   let l:p = everforest#get_palette(g:everforest_background, {})
   call everforest#highlight('CocMenuSel', l:p.none, l:p.bg4)
   call everforest#highlight('GitGutterChange', l:p.yellow, l:p.none)
   call everforest#highlight('GitGutterChangeDelete', l:p.yellow, l:p.none)
+  highlight! link CocSemTypeParameter TSParameter
 endfunction
 autocmd vimrc ColorScheme everforest call s:EverforestOverrides()
 silent! colorscheme everforest

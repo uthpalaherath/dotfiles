@@ -10,10 +10,21 @@
   "signature.floatConfig": { "border": true, "rounded": true },
   "diagnostic.floatConfig": { "border": true, "rounded": true, "maxWidth": 90 },
   "suggest.floatConfig": { "border": true, "rounded": true },
-  "suggest.pumFloatConfig": { "border": true, "rounded": true },
+  "suggest.pumFloatConfig": { "border": true, "rounded": true, "highlight": "CocFloating" },
 
   "suggest.snippetIndicator": "",
   "suggest.noselect": true,
+  "suggest.completionItemKindLabels": {
+    "text": "\uea93", "method": "\uea8c", "function": "\uea8c", "constructor": "\uea8c",
+    "field": "\ueb5f", "variable": "\uea88", "class": "\ueb5b", "interface": "\ueb61",
+    "module": "\uea8b", "property": "\ueb65", "unit": "\uea96", "value": "\uea95",
+    "enum": "\uea95", "keyword": "\ueb62", "snippet": "\ueb66", "color": "\ueb5c",
+    "file": "\ueb60", "reference": "\ueb36", "folder": "\uea83", "enumMember": "\ueb5e",
+    "constant": "\ueb5d", "struct": "\uea91", "event": "\uea86", "operator": "\ueb64",
+    "typeParameter": "\uea92", "default": "\ueb63"
+  },
+
+  "semanticTokens.enable": true,
 
   "python.formatting.provider": "none",
   "[python]": {
