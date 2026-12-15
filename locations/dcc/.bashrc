@@ -159,7 +159,8 @@ alias f='vim "$(fzf)"'
 alias work="cd /work/ukh"
 alias globus="globusconnectpersonal -start -restrict-paths /hpc/home/ukh,/work/ukh &"
 alias rc="cd /hpc/group/rescomp/ukh"
-alias sched='ssh -Y dcc-sched-01.rc.duke.edu'
+alias sched='ssh dcc-sched-01.rc.duke.edu'
+alias bartesaghi='ssh hpc-bartesaghi-sched-01'
 
 #------------------------------------------- MODULES -------------------------------------------
 
