@@ -118,6 +118,10 @@ unset node_bin
 # rust
 . "$HOME/.cargo/env"
 
+# GNUTERM
+export GNUTERM=x11
+export COLORTERM=${COLORTERM:-truecolor}
+
 # HuggingFace
 export HF_HOME="/work/${USER}/.huggingface"
 export FLASHINFER_WORKSPACE_BASE="/work/${USER}"
