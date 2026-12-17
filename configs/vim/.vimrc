@@ -446,15 +446,6 @@ function! LightlineDiagnostics() abort
   return join(l:out, ' ')
 endfunction
 
-function! LightlineFileinfo() abort
-  if winwidth(0) < 80 | return '' | endif
-  let l:enc = empty(&fileencoding) ? &encoding : &fileencoding
-  let l:out = [&filetype]
-  if l:enc !=# 'utf-8' | call add(l:out, l:enc) | endif
-  if &fileformat !=# 'unix' | call add(l:out, &fileformat) | endif
-  return join(filter(l:out, '!empty(v:val)'), ' ')
-endfunction
-
 autocmd vimrc User CocStatusChange,CocDiagnosticChange call lightline#update()
 
 let g:lightline = {
@@ -462,14 +453,14 @@ let g:lightline = {
       \ 'active': {
       \   'left': [ ['mode', 'paste'],
       \             ['fugitive'], ['filename'] ],
-      \   'right': [ ['lineinfo'], ['percent'], ['fileinfo'], ['diagnostics'] ]
+      \   'right': [ ['lineinfo'], ['diagnostics'] ]
       \ },
       \ 'component_function': {
       \   'fugitive': 'LightlineGit',
       \   'filename': 'LightlineFilename',
-      \   'diagnostics': 'LightlineDiagnostics',
-      \   'fileinfo': 'LightlineFileinfo'
+      \   'diagnostics': 'LightlineDiagnostics'
       \ },
+      \ 'component': { 'lineinfo': '%l/%L:%c' },
       \ 'separator': { 'left': '', 'right': '' },
       \ 'subseparator': { 'left': ' ', 'right': ' ' }
       \ }
