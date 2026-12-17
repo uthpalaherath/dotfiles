@@ -116,6 +116,9 @@ export XDG_CONFIG_HOME="$HOME/.config"
 # Secrets
 [ -f ~/.secrets ] && source ~/.secrets
 
+# zioxide
+eval "$(zoxide init zsh)"
+
 #------------------------------------------- FUNCTIONS -------------------------------------------
 
 # extract, mkcdr and archive creattion were taken from
