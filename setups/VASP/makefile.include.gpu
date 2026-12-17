@@ -1,0 +1,105 @@
+# VASP 5.4.4 GPU (CUDA-C port) build for DCC H200 nodes (sm_90)
+#
+# Toolchain: Intel oneAPI 2025 (ifx, Intel MPI, MKL) + CUDA 11.8 + system g++ 11 as nvcc host.
+#
+# CUDA 11.8 is deliberate. src/CUDA/rmm-diis.cu and cublasP.h use legacy texture
+# references (texture<>, cudaBindTexture), which were removed in CUDA 12. 11.8 is the
+# last toolkit that has them and the first that targets sm_90. Its host compiler limit
+# is gcc 11, which matches RHEL9's gcc 11.5. icc no longer exists in oneAPI 2025, and
+# nvcc 11.8 does not accept icx as host, so g++ compiles the .cu files.
+#
+# Environment,
+#   intel          # ~/.bashrc function: oneAPI compiler, mkl, mpi
+#   export CUDA_ROOT=/opt/apps/rhel9/cuda-11.8
+#   cp makefile.include.gpu makefile.include
+#   make gpu gpu_ncl
+
+# Precompiler options
+CPP_OPTIONS= -DHOST=\"LinuxIFC\"\
+             -DMPI -DMPI_BLOCK=8000 \
+             -Duse_collective \
+             -DscaLAPACK \
+             -DCACHE_SIZE=4000 \
+             -Davoidalloc \
+             -Duse_bse_te \
+             -Dtbdyn \
+             -Duse_shmem \
+             -DVASP2WANNIER90
+
+CPP        = fpp -f_com=no -free -w0  $*$(FUFFIX) $*$(SUFFIX) $(CPP_OPTIONS)
+
+FC         = mpiifx
+FCL        = mpiifx -qmkl=sequential -lstdc++
+
+FREE       = -free -names lowercase
+
+FFLAGS     = -assume byterecl -w
+OFLAG      = -O2
+OFLAG_IN   = $(OFLAG)
+DEBUG      = -O0
+
+MKL_PATH   = $(MKLROOT)/lib/intel64
+BLAS       =
+LAPACK     =
+BLACS      = -lmkl_blacs_intelmpi_lp64
+SCALAPACK  = $(MKL_PATH)/libmkl_scalapack_lp64.a $(BLACS)
+
+OBJECTS    = fftmpiw.o fftmpi_map.o fft3dlib.o fftw3d.o
+
+INCS       = -I$(MKLROOT)/include/fftw
+
+LLIBS      = $(SCALAPACK) $(LAPACK) $(BLAS)
+
+OBJECTS_O1 += fftw3d.o fftmpi.o fftmpiw.o
+OBJECTS_O2 += fft3dlib.o
+
+# For what used to be vasp.5.lib
+CPP_LIB    = $(CPP)
+FC_LIB     = $(FC)
+CC_LIB     = icx
+CFLAGS_LIB = -O
+FFLAGS_LIB = -O1
+FREE_LIB   = $(FREE)
+
+OBJECTS_LIB= linpack_double.o getshmem.o
+
+# For the parser library
+CXX_PARS      = icpx
+PARS_CXXFLAGS = -std=c++14
+
+LIBS       += parser
+LLIBS      += -Lparser -lparser -lstdc++ /hpc/group/rescomp/ukh/apps/wannier90/wannier90-1.2/libwannier.a
+
+# Normally no need to change this
+SRCDIR     = ../../src
+BINDIR     = ../../bin
+
+#================================================
+# GPU Stuff
+
+# The 5.4.4 GPU port has no scaLAPACK path, so it is undefined here.
+CPP_GPU    = -DCUDA_GPU -DRPROMU_CPROJ_OVERLAP -DUSE_PINNED_MEMORY -DCUFFT_MIN=28 -UscaLAPACK
+
+OBJECTS_GPU = fftmpiw.o fftmpi_map.o fft3dlib.o fftw3d_gpu.o fftmpiw_gpu.o
+
+# C files in src/CUDA (fortran.c, cuda_errors.c). Plain C, no MAGMA linked.
+CC         = icx
+CXX        = icpx
+CFLAGS     = -fPIC -DADD_ -Wall -qopenmp -DMAGMA_WITH_MKL -DMAGMA_SETAFFINITY -DGPUSHMEM=300 -DHAVE_CUBLAS
+
+CUDA_ROOT  ?= /opt/apps/rhel9/cuda-11.8
+NVCC       := $(CUDA_ROOT)/bin/nvcc -ccbin=g++
+CUDA_LIB   := -L$(CUDA_ROOT)/lib64 -lnvToolsExt -lcudart -lcufft -lcublas \
+              -L$(CUDA_ROOT)/lib64/stubs -lcuda \
+              -Wl,-rpath,$(CUDA_ROOT)/lib64
+
+# One fat binary for every DCC GPU generation:
+#   sm_60 P100 | sm_70 V100 | sm_75 RTX 2080/T4 | sm_80 A100 | sm_86 A5000/A6000/3090
+#   sm_89 L40/4090 | sm_90 H100/H200, plus compute_60 PTX so newer GPUs can JIT.
+# The virtual arch must stay compute_60. The bundled 2014 CUB (src/CUDA/cub) emits
+# warp shfl without .sync, and the kernels call __any(). Both are rejected for a
+# compute_70+ virtual arch, but ptxas accepts them from compute_60 PTX and still
+# produces native SASS for each sm_XX listed.
+GENCODE_ARCH := -gencode=arch=compute_60,code=\"sm_60,sm_70,sm_75,sm_80,sm_86,sm_89,sm_90,compute_60\"
+
+MPI_INC    = $(I_MPI_ROOT)/include
