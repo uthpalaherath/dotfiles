@@ -418,7 +418,6 @@ endfunction
 """ ---------- PLUGIN SETTINGS ----------
 
 """ lightline
-" Branch from fugitive plus this file's hunk counts from gitgutter
 function! LightlineGit() abort
   if empty(FugitiveHead()) | return '' | endif
   let [l:a, l:m, l:r] = GitGutterGetHunkSummary()
@@ -453,14 +452,17 @@ let g:lightline = {
       \ 'active': {
       \   'left': [ ['mode', 'paste'],
       \             ['fugitive'], ['filename'] ],
-      \   'right': [ ['lineinfo'], ['diagnostics'] ]
+      \   'right': [ ['lineinfo'], ['condaenv'], ['diagnostics'] ]
       \ },
       \ 'component_function': {
       \   'fugitive': 'LightlineGit',
       \   'filename': 'LightlineFilename',
       \   'diagnostics': 'LightlineDiagnostics'
       \ },
-      \ 'component': { 'lineinfo': '%l/%L:%c' },
+      \ 'component': {
+      \   'lineinfo': '%l/%L:%c',
+      \   'condaenv': '%{&filetype ==# "python" && !empty($CONDA_DEFAULT_ENV) ? "\uf487 " . $CONDA_DEFAULT_ENV : ""}'
+      \ },
       \ 'separator': { 'left': '', 'right': '' },
       \ 'subseparator': { 'left': ' ', 'right': ' ' }
       \ }
