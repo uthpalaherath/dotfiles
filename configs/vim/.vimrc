@@ -422,12 +422,37 @@ endfunction
 function! LightlineGit() abort
   if empty(FugitiveHead()) | return '' | endif
   let [l:a, l:m, l:r] = GitGutterGetHunkSummary()
-  return "\ue0a0 " . FugitiveHead() . (l:a ? ' +' . l:a : '') . (l:m ? ' ~' . l:m : '') . (l:r ? ' -' . l:r : '')
+  return "\ue0a0 " . FugitiveHead()
+        \ . (l:a ? " \uf457 " . l:a : '') . (l:m ? " \uf459 " . l:m : '') . (l:r ? " \uf458 " . l:r : '')
 endfunction
 
 function! LightlineFilename() abort
   let l:name = expand('%:~:.')
-  return empty(l:name) ? '[No Name]' : l:name
+  if empty(l:name) | let l:name = '[No Name]'
+  elseif exists('*WebDevIconsGetFileTypeSymbol') | let l:name = WebDevIconsGetFileTypeSymbol() . ' ' . l:name
+  endif
+  if &filetype ==# 'help' | return l:name | endif
+  return (&readonly ? "\uf023 " : '') . l:name . (&modified ? ' [+]' : &modifiable ? '' : ' [-]')
+endfunction
+
+function! LightlineDiagnostics() abort
+  let l:info = get(b:, 'coc_diagnostic_info', {})
+  let l:out = []
+  for [l:key, l:icon] in [['error', "\uf057"], ['warning', "\uf071"], ['information', "\uf05a"], ['hint', "\uf0eb"]]
+    if get(l:info, l:key, 0) | call add(l:out, l:icon . ' ' . l:info[l:key]) | endif
+  endfor
+  let l:status = trim(get(g:, 'coc_status', ''))
+  if !empty(l:status) | call add(l:out, l:status) | endif
+  return join(l:out, ' ')
+endfunction
+
+function! LightlineFileinfo() abort
+  if winwidth(0) < 80 | return '' | endif
+  let l:enc = empty(&fileencoding) ? &encoding : &fileencoding
+  let l:out = [&filetype]
+  if l:enc !=# 'utf-8' | call add(l:out, l:enc) | endif
+  if &fileformat !=# 'unix' | call add(l:out, &fileformat) | endif
+  return join(filter(l:out, '!empty(v:val)'), ' ')
 endfunction
 
 autocmd vimrc User CocStatusChange,CocDiagnosticChange call lightline#update()
@@ -436,17 +461,14 @@ let g:lightline = {
       \ 'colorscheme': 'everforest',
       \ 'active': {
       \   'left': [ ['mode', 'paste'],
-      \             ['fugitive'], ['readonly', 'filename', 'modified'] ],
-      \   'right': [ [ 'lineinfo' ], ['percent'], ['diagnostics'] ]
+      \             ['fugitive'], ['filename'] ],
+      \   'right': [ ['lineinfo'], ['percent'], ['fileinfo'], ['diagnostics'] ]
       \ },
-      \ 'component': {
-      \   'readonly': '%{&filetype=="help"?"":&readonly?"🔒":""}',
-      \   'modified': '%{&filetype=="help"?"":&modified?"+":&modifiable?"":"-"}'
-      \ },
-      \ 'component_function': { 'fugitive': 'LightlineGit', 'filename': 'LightlineFilename', 'diagnostics': 'coc#status' },
-      \ 'component_visible_condition': {
-      \   'readonly': '(&filetype!="help"&& &readonly)',
-      \   'modified': '(&filetype!="help"&&(&modified||!&modifiable))'
+      \ 'component_function': {
+      \   'fugitive': 'LightlineGit',
+      \   'filename': 'LightlineFilename',
+      \   'diagnostics': 'LightlineDiagnostics',
+      \   'fileinfo': 'LightlineFileinfo'
       \ },
       \ 'separator': { 'left': ' ', 'right': ' ' },
       \ 'subseparator': { 'left': ' ', 'right': ' ' }
