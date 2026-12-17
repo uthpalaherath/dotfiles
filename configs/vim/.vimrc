@@ -470,7 +470,7 @@ let g:lightline = {
       \   'diagnostics': 'LightlineDiagnostics',
       \   'fileinfo': 'LightlineFileinfo'
       \ },
-      \ 'separator': { 'left': ' ', 'right': ' ' },
+      \ 'separator': { 'left': '', 'right': '' },
       \ 'subseparator': { 'left': ' ', 'right': ' ' }
       \ }
 let s:p = everforest#get_palette(g:everforest_background, {})
