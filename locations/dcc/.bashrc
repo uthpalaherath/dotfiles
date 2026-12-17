@@ -133,6 +133,7 @@ export OLLAMA_MODELS="/work/${USER}/.ollama/models"
 
 # GNUTERM
 export GNUTERM=x11
+export COLORTERM=${COLORTERM:-truecolor}
 
 # Apptainer
 export APPTAINER_CACHEDIR=/cwork/${USER}/tmp
