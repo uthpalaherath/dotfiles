@@ -1,0 +1,107 @@
+# VASP 5.4.4 GPU (CUDA-C port), GNU + MPICH toolchain
+#
+# gfortran/gcc 11.5 (system) + mpich/5.0.1 + scalapack/2.2.2-mpich + openblas/0.3.33
+# + FFTW 3.3.9 (gcc) + CUDA 11.8 + Wannier90 1.2 rebuilt with gfortran.
+#
+# CUDA 11.8, not the CUDA/12.8 module. src/CUDA/rmm-diis.cu and cublasP.h use legacy
+# texture references, which CUDA 12 removed. 11.8 is the last toolkit with them.
+#
+# No -DUSE_PINNED_MEMORY, as in VASP's own arch/makefile.include.linux_gnu. Several
+# pinned buffers come from cudaHostAlloc via c_f_pointer, and gfortran's DEALLOCATE
+# would hand them to free() unchecked. ifx traps that, gfortran corrupts the heap.
+#
+# OpenBLAS supplies LAPACK, so the lapack/3.12.1 module is not linked.
+#
+# Environment,
+#   module load mpich/5.0.1 scalapack/2.2.2-mpich openblas/0.3.33
+#   cp makefile.include.gpu.mpich makefile.include
+#   make gpu
+
+# Precompiler options
+CPP_OPTIONS= -DHOST=\"LinuxGNU\" \
+             -DMPI -DMPI_BLOCK=8000 \
+             -Duse_collective \
+             -DscaLAPACK \
+             -DCACHE_SIZE=4000 \
+             -Davoidalloc \
+             -Duse_bse_te \
+             -Dtbdyn \
+             -Duse_shmem \
+             -DVASP2WANNIER90
+
+CPP        = gcc -E -P -C -w $*$(FUFFIX) >$*$(SUFFIX) $(CPP_OPTIONS)
+
+FC         = mpif90
+FCL        = mpif90
+
+FREE       = -ffree-form -ffree-line-length-none
+
+# gfortran >= 10 rejects the untyped MPI buffer calls through mpif.h without this.
+FFLAGS     = -w -fallow-argument-mismatch
+OFLAG      = -O2
+OFLAG_IN   = $(OFLAG)
+DEBUG      = -O0
+
+OPENBLAS_ROOT ?= /opt/apps/rhel9/OpenBLAS-0.3.33/build
+SCALAPACK_ROOT = /opt/apps/rhel9/scalapack-2.2.2_mpich
+FFTW           = /opt/apps/rhel9/fftw-3.3.9
+
+BLAS       = -L$(OPENBLAS_ROOT)/lib -lopenblas -Wl,-rpath,$(OPENBLAS_ROOT)/lib
+LAPACK     =
+BLACS      =
+SCALAPACK  = $(SCALAPACK_ROOT)/libscalapack.a $(BLACS)
+
+LLIBS      = $(SCALAPACK) $(LAPACK) $(BLAS)
+
+LLIBS      += -L$(FFTW)/lib -lfftw3 -Wl,-rpath,$(FFTW)/lib
+INCS       = -I$(FFTW)/include
+
+OBJECTS    = fftmpiw.o fftmpi_map.o fftw3d.o fft3dlib.o
+
+OBJECTS_O1 += fftw3d.o fftmpi.o fftmpiw.o
+OBJECTS_O2 += fft3dlib.o
+
+# For what used to be vasp.5.lib
+CPP_LIB    = $(CPP)
+FC_LIB     = $(FC)
+CC_LIB     = gcc
+CFLAGS_LIB = -O
+FFLAGS_LIB = -O1
+FREE_LIB   = $(FREE)
+
+OBJECTS_LIB= linpack_double.o getshmem.o
+
+# For the parser library
+CXX_PARS   = g++
+
+LIBS       += parser
+LLIBS      += -Lparser -lparser -lstdc++ \
+              /hpc/group/rescomp/ukh/apps/wannier90/wannier90-1.2-gnu/libwannier.a
+
+# Normally no need to change this
+SRCDIR     = ../../src
+BINDIR     = ../../bin
+
+#================================================
+# GPU Stuff
+
+CPP_GPU    = -DCUDA_GPU -DRPROMU_CPROJ_OVERLAP -DCUFFT_MIN=28 -UscaLAPACK
+
+OBJECTS_GPU= fftmpiw.o fftmpi_map.o fft3dlib.o fftw3d_gpu.o fftmpiw_gpu.o
+
+# C files in src/CUDA (fortran.c, cuda_errors.c). No OpenMP, MKL or MAGMA used.
+CC         = mpicc
+CXX        = mpicxx
+CFLAGS     = -fPIC -DADD_ -Wall -DMAGMA_SETAFFINITY -DGPUSHMEM=300 -DHAVE_CUBLAS
+
+CUDA_ROOT  ?= /opt/apps/rhel9/cuda-11.8
+NVCC       := $(CUDA_ROOT)/bin/nvcc -ccbin=g++
+CUDA_LIB   := -L$(CUDA_ROOT)/lib64 -lnvToolsExt -lcudart -lcufft -lcublas \
+              -L$(CUDA_ROOT)/lib64/stubs -lcuda \
+              -Wl,-rpath,$(CUDA_ROOT)/lib64
+
+# Same fat binary as the Intel build: SASS for P100 through H200 plus compute_60 PTX.
+# The virtual arch must stay compute_60 (bundled 2014 CUB uses shfl without .sync).
+GENCODE_ARCH := -gencode=arch=compute_60,code=\"sm_60,sm_70,sm_75,sm_80,sm_86,sm_89,sm_90,compute_60\"
+
+MPI_INC    = /opt/apps/rhel9/mpich-5.0.1/build/include
