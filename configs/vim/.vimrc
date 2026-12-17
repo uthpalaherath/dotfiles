@@ -436,7 +436,7 @@ let g:lightline = {
       \ 'colorscheme': 'everforest',
       \ 'active': {
       \   'left': [ ['mode', 'paste'],
-      \             ['fugitive', 'readonly', 'filename', 'modified'] ],
+      \             ['fugitive'], ['readonly', 'filename', 'modified'] ],
       \   'right': [ [ 'lineinfo' ], ['percent'], ['diagnostics'] ]
       \ },
       \ 'component': {
