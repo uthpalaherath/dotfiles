@@ -103,8 +103,8 @@ Fortran is linted with `gfortran -fsyntax-only -Wall` as you type and formatted 
 | `0` | normal | First non-blank character |
 | `Alt-j` / `Alt-k` | normal, visual | Move the line or selection down / up |
 | `<leader>y` / `<leader>Y` | normal, visual | Yank to the system clipboard |
-| `<leader>p` / `<leader>P` | normal, visual | Paste from the system clipboard |
-| `p` / `P` | visual | Paste over the selection without overwriting the register |
+| `<leader>p` / `<leader>P` | normal, visual | Paste from the system clipboard (visual keeps the unnamed register) |
+| `p` / `P` | visual | Paste over the selection without overwriting the register (yankstack) |
 | `Ctrl-p` / `Ctrl-n` | normal | After a paste, cycle to older / newer yanks (yankstack) |
 | `i/` / `a/` | operator | Text between / including slashes, e.g., `ci/` in a path |
 | `cs"'` / `ds"` / `ysiw"` | normal | Change / delete / add surrounding quotes (vim-surround) |

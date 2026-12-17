@@ -288,10 +288,14 @@ onoremap <silent> i/ :<C-U>normal! T/vt/<CR>
 onoremap <silent> a/ :<C-U>normal! F/vf/<CR>
 
 " Yank/paste to/from the OS clipboard
-noremap <silent> <leader>y "+y
-noremap <silent> <leader>Y "+Y
-noremap <silent> <leader>p "+p
-noremap <silent> <leader>P "+P
+nnoremap <silent> <leader>y "+y
+xnoremap <silent> <leader>y "+y
+nnoremap <silent> <leader>Y "+Y
+xnoremap <silent> <leader>Y "+Y
+nnoremap <silent> <leader>p "+p
+xnoremap <silent> <leader>p "+P
+nnoremap <silent> <leader>P "+P
+xnoremap <silent> <leader>P "+P
 
 " OSC 52 clipboard fallback on Linux (used when no X11/Wayland clipboard is reachable).
 if !has('mac')
@@ -307,10 +311,6 @@ if !has('mac')
     endif
   endif
 endif
-
-" Paste without yanking replaced text in visual mode
-vnoremap <silent> p "_dP
-vnoremap <silent> P "_dp
 
 " Spell checking
 map <leader>ss :setlocal spell!<cr>
