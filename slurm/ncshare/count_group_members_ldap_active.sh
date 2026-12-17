@@ -31,12 +31,6 @@ ACCOUNTS=(
     "wcu"
     "wfu"
     "wssu"
-    "chicago"
-    "osu"
-    "cmu"
-    "upenn"
-    "pitt"
-    "caltech"
 )
 
 get_h200_group() {
