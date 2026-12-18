@@ -20,6 +20,11 @@ zle-line-init() { printf '\e[6 q' }
 zle -N zle-keymap-select
 zle -N zle-line-init
 
+# Turn off mouse, focus, color-scheme and modifyOtherKeys reporting left on by a dropped ssh session
+autoload -Uz add-zsh-hook
+__reset_term_modes() { printf '\e[?9l\e[?1000l\e[?1001l\e[?1002l\e[?1003l\e[?1005l\e[?1006l\e[?1015l\e[?1016l\e[?1004l\e[?2031l\e[>4m' }
+add-zsh-hook precmd __reset_term_modes
+
 # Set up fzf key bindings and fuzzy completion
 eval "$(fzf --zsh)"
 
