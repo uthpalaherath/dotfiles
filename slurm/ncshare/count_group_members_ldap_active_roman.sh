@@ -48,11 +48,19 @@ count_active_group_members() {
 
 # Without this check, a failed search (e.g. rc=4, size limit exceeded) makes
 # set -e exit silently with no output.
-active_ldif=$(ldapsearch -x -H "$LDAP_HOST" -b "$BASE_DN" "$ACTIVE_FILTER" uid edupersonprincipalname) \
+active_ldif=$(ldapsearch -x -o ldif-wrap=no -H "$LDAP_HOST" -b "$BASE_DN" "$ACTIVE_FILTER" uid edupersonprincipalname) \
     || { echo "error: ldapsearch failed (rc=$?; 4 = size limit exceeded)" >&2; exit 1; }
 
-active_users=$(awk '
-    BEGIN { IGNORECASE = 1 }
+# The institution is the domain label that names an account, so
+# jpl.nasa.gov maps to jpl. Otherwise it falls back to the label before the TLD.
+active_users=$(awk -v accounts="${ACCOUNTS[*]}" '
+    BEGIN {
+        IGNORECASE = 1
+        n = split(accounts, names, " ")
+        for (i = 1; i <= n; i++) {
+            is_account[names[i]] = 1
+        }
+    }
     /^uid:/ { uid = $2 }
     /^edupersonprincipalname:/ && $0 !~ /orig$/ {
         eppn = $2
@@ -65,8 +73,14 @@ active_users=$(awk '
         }
         split(eppn, email_parts, "@")
         domain = email_parts[length(email_parts)]
-        split(domain, labels, ".")
-        institution = tolower(labels[length(labels) - 1])
+        n_labels = split(tolower(domain), labels, ".")
+        institution = labels[n_labels - 1]
+        for (i = 1; i < n_labels; i++) {
+            if (labels[i] in is_account) {
+                institution = labels[i]
+                break
+            }
+        }
         if (institution == "uchicago") {
             institution = "chicago"
         }

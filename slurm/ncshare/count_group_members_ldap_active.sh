@@ -71,11 +71,19 @@ count_active_group_members() {
 
 # Without this check, a failed search (e.g. rc=4, size limit exceeded) makes
 # set -e exit silently with no output.
-active_ldif=$(ldapsearch -x -H "$LDAP_HOST" -b "$BASE_DN" "$ACTIVE_FILTER" uid edupersonprincipalname) \
+active_ldif=$(ldapsearch -x -o ldif-wrap=no -H "$LDAP_HOST" -b "$BASE_DN" "$ACTIVE_FILTER" uid edupersonprincipalname) \
     || { echo "error: ldapsearch failed (rc=$?; 4 = size limit exceeded)" >&2; exit 1; }
 
-active_users=$(awk '
-    BEGIN { IGNORECASE = 1 }
+# Keep only users whose email domain names an account, e.g., ad.nccu.edu
+# maps to nccu. Users from other institutions are dropped.
+active_users=$(awk -v accounts="${ACCOUNTS[*]}" '
+    BEGIN {
+        IGNORECASE = 1
+        n = split(accounts, names, " ")
+        for (i = 1; i <= n; i++) {
+            is_account[names[i]] = 1
+        }
+    }
     /^uid:/ { uid = $2 }
     /^edupersonprincipalname:/ && $0 !~ /orig$/ {
         eppn = $2
@@ -88,13 +96,12 @@ active_users=$(awk '
         }
         split(eppn, email_parts, "@")
         domain = email_parts[length(email_parts)]
-        split(domain, labels, ".")
-        institution = tolower(labels[length(labels) - 1])
-        if (institution == "uchicago") {
-            institution = "chicago"
-        }
-        if (institution != "") {
-            print uid, institution
+        n_labels = split(tolower(domain), labels, ".")
+        for (i = 1; i < n_labels; i++) {
+            if (labels[i] in is_account) {
+                print uid, labels[i]
+                return
+            }
         }
     }
 ' <<< "$active_ldif")
@@ -135,18 +142,3 @@ done
 
 printf "%-11s %8s %8s %8s\n" "-----------" "------" "----" "-------"
 printf "%-11s %8s %8s %8s\n" "TOTAL" "$total" "$total_h200" "$total_h200_hp"
-
-other_domains=$(awk -v known_list="${ACCOUNTS[*]}" '
-    BEGIN {
-        split(known_list, accounts, " ")
-        for (i in accounts) {
-            known[accounts[i]] = 1
-        }
-    }
-    !known[$1] { print }
-' <<< "$active_domains" | sort)
-
-if [ -n "$other_domains" ]; then
-    printf "\nOther domains found by active-user query:\n"
-    awk '{ printf "%-11s %8s\n", $1, $2 }' <<< "$other_domains"
-fi
