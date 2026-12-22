@@ -21,7 +21,7 @@ TWA GPU Eff = &Sigma;<sub>j</sub> (GPU Eff<sub>j</sub> &times; N<sub>j</sub> &ti
 </p>
 <p style="margin-left: 2em;">where N<sub>j</sub> is the number of GPUs and t<sub>j</sub> is the elapsed time of job j.</p>
 
-<p>The usage statistics above include completed, cancelled, timed-out, and failed jobs that utilized the GPUs. GPU efficiency represents the percentage of time GPU compute resources were actively engaged as reported by nvidia-smi. For a detailed, per-user breakdown, you can run the following command on a <b>login node</b>:</p>
+<p>The usage statistics above include completed, cancelled, timed-out, and failed jobs that utilized the GPUs. GPU efficiency represents the percentage of time GPU compute resources were actively engaged as reported by nvidia-smi. For a detailed, per-user breakdown, you can run the following command on a <b>login node</b>,</p>
 
 <pre style="font-family: Consolas, 'Courier New', monospace;">$ slurm-gpu report -r gpu-hp -S YYYY-MM-DD -E YYYY-MM-DD -u ${USER}</pre>
 
