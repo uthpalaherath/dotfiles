@@ -432,7 +432,7 @@ these guides:
 Please reach out to us at rescomputing@duke.edu if you need any assistance.${ban_warning}
 
 Thank you,
-Duke Research Computing Team
+Duke Research Computing
 "
       if [[ "$dry_run" -eq 1 ]]; then
         echo "----- [dry run] To: $addr  Subject: $subject"

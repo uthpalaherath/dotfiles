@@ -156,11 +156,14 @@ ADVICE = {
         "request-what-your-job-uses",
     ),
     "oversized": (
-        "CPU or memory requests far above the per-GPU share",
-        f"An H200 node has 24 CPUs and about 250 GB of memory per GPU. Requests "
-        f"over {CPU_PER_GPU_MAX} CPUs or {MEM_PER_GPU_MAX_GB} GB per GPU can "
-        f"leave the node's other GPUs unusable. Request the CPUs and memory "
-        f"the job uses, as measured with `seff <jobid>`.",
+        "CPU or memory requests above the per-GPU share",
+        f"An H200 node has 24 CPUs and about 250 GB of memory per GPU. These "
+        f"jobs requested more than {CPU_PER_GPU_MAX} CPUs or {MEM_PER_GPU_MAX_GB} GB "
+        f"per GPU, which can leave the node's other GPUs without enough CPUs or "
+        f"memory to run. If your jobs need this much, no change is needed. "
+        f"Otherwise, check their use with `seff <jobid>` and request that plus "
+        f"some headroom. The peak memory each job used is shown below where "
+        f"Slurm recorded it.",
         "request-what-your-job-uses",
     ),
     "no_gpu": (
@@ -337,6 +340,25 @@ def session_name(r):
     return None
 
 
+def one_per_job(rows):
+    """Keep the latest attempt of each job. Request-based patterns count jobs,
+    not the attempts of a requeued job, which all carry the same request."""
+    latest = {}
+    for r in rows:
+        k = r["JobIDRaw"]
+        if k not in latest or (r["end"] or dt.datetime.max) > (
+            latest[k]["end"] or dt.datetime.max
+        ):
+            latest[k] = r
+    return list(latest.values())
+
+
+def used_mem(r):
+    if not r["peak_gb"]:
+        return ""
+    return ", used <1G" if r["peak_gb"] < 1 else f", used {r['peak_gb']:.0f}G"
+
+
 def analyze(jobs, now):
     """Return {user: {pattern: (summary, [evidence lines], recent_flag)}}."""
     recent_cut = now - dt.timedelta(hours=24)
@@ -439,7 +461,7 @@ def analyze(jobs, now):
 
         big = [
             r
-            for r in rs
+            for r in one_per_job(rs)
             if r["gpus"]
             and (
                 r["cpus"] / r["gpus"] > CPU_PER_GPU_MAX
@@ -453,14 +475,17 @@ def analyze(jobs, now):
                 f"{len(big)} jobs requested more than {CPU_PER_GPU_MAX} CPUs or "
                 f"{MEM_PER_GPU_MAX_GB} GB per GPU",
                 big,
-                lambda r: f"{r['cpus']} cpu, {r['mem_gb']:.0f}G, {r['gpus']} gpu",
+                lambda r: f"{r['cpus']} cpu, {r['mem_gb']:.0f}G, {r['gpus']} gpu"
+                + used_mem(r),
             )
 
-        measured = [
-            r
-            for r in rs
-            if r["elapsed"] >= T["mem_elapsed"] and r["peak_gb"] and r["mem_gb"]
-        ]
+        measured = one_per_job(
+            [
+                r
+                for r in rs
+                if r["elapsed"] >= T["mem_elapsed"] and r["peak_gb"] and r["mem_gb"]
+            ]
+        )
         memover = [
             r
             for r in measured
