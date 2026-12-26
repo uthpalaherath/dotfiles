@@ -21,7 +21,18 @@
 # --block saves each association's MaxJobs to BLOCK_FILE before setting it to
 # 0, and --unblock restores exactly those values. Associations added while a
 # user is blocked are saved on the next --block run, before they are zeroed.
-# Blocks are not lifted automatically.
+# Blocks are not lifted automatically. --unblock on a user with no saved
+# values sets MaxJobs=-1 (no limit) on all their associations.
+#
+# A user unblocked outside this script (sacctmgr directly) still has rows in
+# BLOCK_FILE. When such a user is found again and any association saved in
+# BLOCK_FILE has MaxJobs other than 0, the rows are dropped, an "unblock" is
+# recorded with host "external", and they are warned and blocked like a new
+# user. Associations added after the block are ignored by this check, since
+# they start without a limit and are zeroed by the next --block run.
+#
+# A saved MaxJobs of 0 is restored as -1, because it can only come from a
+# block that was never fully lifted.
 #
 # --block only blocks users who were already warned: at least MIN_WARNINGS
 # distinct hours with an email in HISTORY_FILE over the last
@@ -249,7 +260,7 @@ warning_count() {
   [[ -s "$HISTORY_FILE" ]] || { echo 0; return; }
   awk -F'\t' -v u="$1" -v cutoff="$cutoff" '
     NR == FNR { if (FNR > 1 && $2 == u && $7 == "unblock" && $1 > since) since = $1; next }
-    FNR > 1 && $2 == u && $1 >= cutoff && $1 > since && $7 ~ /email/ { hours[substr($1, 1, 13)] = 1 }
+    FNR > 1 && $2 == u && $1 >= cutoff && $1 >= since && $7 ~ /email/ { hours[substr($1, 1, 13)] = 1 }
     END { n = 0; for (h in hours) n++; print n }
   ' "$HISTORY_FILE" "$HISTORY_FILE"
 }
@@ -278,16 +289,50 @@ block_user() {
   run sacctmgr -i modify user where name="$user" set MaxJobs=0 > /dev/null
 }
 
+# Drop a user's BLOCK_FILE rows and record an unblock in HISTORY_FILE, which
+# restarts their warning count. $2 goes in the host column.
+forget_block() {
+  local user="$1" host="${2:--}"
+  awk -F'|' -v u="$user" '$1 != u' "$BLOCK_FILE" > "${BLOCK_FILE}.tmp"
+  mv "${BLOCK_FILE}.tmp" "$BLOCK_FILE"
+  printf '%s\t%s\t%s\t-\t-\t-\tunblock\n' "$(date '+%F %T')" "$user" "$host" >> "$HISTORY_FILE"
+}
+
+# True if an association saved in BLOCK_FILE for the user now has MaxJobs
+# other than 0, i.e. someone lifted the block with sacctmgr. Associations not
+# in BLOCK_FILE are ignored: ones added during a block start without a limit
+# and would otherwise look like an unblock. If sacctmgr fails, the block is
+# kept.
+block_is_stale() {
+  local user="$1"
+  awk -F'|' '
+    FILENAME == ARGV[1] { saved[$2 "|" $3] = 1; next }
+    (($1 "|" $2) in saved) && $3 != "0" { stale = 1 }
+    END { exit !stale }
+  ' <(grep "^${user}|" "$BLOCK_FILE" 2>/dev/null) \
+    <(sacctmgr -nP show assoc where user="$user" format=account,partition,maxjobs 2>/dev/null)
+}
+
 # Restore the MaxJobs values saved by block_user. An empty saved value means
-# no limit was set, which sacctmgr spells -1. Account-level rows (empty
-# partition) sort first so partition-specific values are applied last.
+# no limit was set, which sacctmgr spells -1. A saved 0 is left over from a
+# block lifted only in part, so it is restored as -1 too. Account-level rows
+# (empty partition) sort first so partition-specific values are applied last.
+# Users with no saved values get MaxJobs=-1 on every association.
 unblock_users() {
-  local user acct part prev _ restored now
-  now="$(date '+%F %T')"
+  local user acct part prev _ restored
   [[ "$dry_run" -eq 0 ]] && mkdir -p "$LOG_DIR"
   for user in ${unblock//,/ }; do
     if ! grep -q "^${user}|" "$BLOCK_FILE" 2>/dev/null; then
-      echo "Skipping $user: not in $BLOCK_FILE"
+      if [[ "$dry_run" -eq 1 ]]; then
+        echo "[dry run] Would set MaxJobs=-1 for $user (not in $BLOCK_FILE)"
+      else
+        echo "Unblocking $user: not in $BLOCK_FILE, setting MaxJobs=-1"
+      fi
+      if run sacctmgr -i modify user where name="$user" set MaxJobs=-1 > /dev/null; then
+        [[ "$dry_run" -eq 0 ]] && printf '%s\t%s\t-\t-\t-\t-\tunblock\n' "$(date '+%F %T')" "$user" >> "$HISTORY_FILE"
+      else
+        echo "  failed to set MaxJobs=-1 for $user" >&2
+      fi
       continue
     fi
     if [[ "$dry_run" -eq 1 ]]; then
@@ -299,13 +344,12 @@ unblock_users() {
     while IFS='|' read -r _ acct part prev _; do
       local where=(name="$user" account="$acct")
       [[ -n "$part" ]] && where+=(partition="$part")
+      [[ "$prev" == 0 ]] && prev=""
       run sacctmgr -i modify user where "${where[@]}" set MaxJobs="${prev:--1}" > /dev/null \
         || { echo "  failed to restore $user account=$acct partition=$part" >&2; restored=0; }
     done < <(awk -F'|' -v u="$user" '$1 == u' "$BLOCK_FILE" | sort -t'|' -k3,3)
     if [[ "$dry_run" -eq 0 && "$restored" -eq 1 ]]; then
-      awk -F'|' -v u="$user" '$1 != u' "$BLOCK_FILE" > "${BLOCK_FILE}.tmp"
-      mv "${BLOCK_FILE}.tmp" "$BLOCK_FILE"
-      printf '%s\t%s\t-\t-\t-\t-\tunblock\n' "$now" "$user" >> "$HISTORY_FILE"
+      forget_block "$user"
     fi
   done
 }
@@ -336,6 +380,18 @@ stopped, contact info@ncshare.org to have your access restored.
     block_note=""
     local warnings already_blocked=0
     grep -q "^${user}|" "$BLOCK_FILE" 2>/dev/null && already_blocked=1
+
+    # Unblocked with sacctmgr instead of --unblock: forget the old block so
+    # they get warnings and a BLOCKED email again, not a silent re-block.
+    if [[ "$already_blocked" -eq 1 ]] && block_is_stale "$user"; then
+      if [[ "$dry_run" -eq 1 ]]; then
+        echo "[dry run] Would drop stale block for $user (MaxJobs restored outside this script)"
+      else
+        echo "Dropping stale block for $user (MaxJobs restored outside this script)"
+        forget_block "$user" external
+      fi
+      already_blocked=0
+    fi
 
     # Already blocked: they got their BLOCKED email, so only keep the block in
     # place and log what they are still running.
