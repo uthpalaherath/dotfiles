@@ -138,7 +138,7 @@ ADVICE = {
         "beginning. Save checkpoints and load the latest one at startup, then "
         "test it with `scontrol requeue <jobid>`. If the job can't checkpoint, "
         "run it on h200-shared or h200-hp.",
-        "checkpoint-scavenger-jobs",
+        "checkpoint-scavenger-h200-jobs",
     ),
     "timeouts": (
         "Repeated timeouts",
@@ -603,9 +603,10 @@ def render_user(user, pats, start, now):
         "",
         "THIS IS AN AUTOMATED MESSAGE.",
         "",
-        "The DCC H200 GPUs are a scarce shared resource, and we monitor usage for "
-        "patterns that disrupt other users. Your H200 jobs between "
-        f"{start:%Y-%m-%d} and {now:%Y-%m-%d} show the following:",
+        "The DCC H200 GPUs are a limited, shared resource, and we review H200 "
+        "jobs daily to help users get the most out of them. Your jobs between "
+        f"{start:%Y-%m-%d} and {now:%Y-%m-%d} show the patterns below, each with "
+        "a suggested change:",
         "",
     ]
     for i, (pat, (summary, evidence, total)) in enumerate(pats.items(), 1):
@@ -712,7 +713,7 @@ def main():
 
     for user, pats in to_send.items():
         body = render_user(user, pats, start, now)
-        subject = "DCC H200 usage: patterns that affect other users"
+        subject = "DCC H200 usage: suggestions for your recent jobs"
         if not a.send:
             print(f"\n{'=' * 78}\nTo: {emails.get(user)}\nSubject: {subject}\n\n{body}")
             continue
