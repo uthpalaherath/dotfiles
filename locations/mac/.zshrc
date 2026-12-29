@@ -275,7 +275,7 @@ alias mount_ncshare="umount ~/HPC/ncshare; sshfs -o defer_permissions,auto_cache
 alias cleantmux='tmux kill-session -a'
 alias brewup='brew update; brew upgrade; brew cleanup; brew doctor'
 alias cpr="rsync -ah --info=progress2"
-alias ctags="`brew --prefix`/bin/ctags"
+alias ctags="/opt/homebrew/bin/ctags"
 alias createbib="ln /Users/ukh/Dropbox/references-zotero.bib"
 
 # docker

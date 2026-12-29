@@ -15,8 +15,8 @@ Guidance for coding agents working in this repository. Human-facing setup notes 
 | --- | --- |
 | `configs/` | Shared config files, symlinked into `~` or `~/.config` |
 | `locations/<host>/` | Per-machine files: `mac/.zshrc`, `dcc/.bashrc`, and Slurm job script templates for each cluster |
-| `bin/` | Personal CLI tools (`git-ai-commit`, `update-osc52pty`) |
-| `slurm/` | Slurm helpers and cheat sheets for DCC and NCShare, plus `gpu-report` |
+| `bin/` | Personal CLI tools (`git-ai-commit`, `update-osc52pty`), not Slurm-specific |
+| `slurm/` | Slurm helpers and cheat sheets for DCC and NCShare, plus `gpu-report`. Tools that work on both clusters, e.g., `sq` and `sj`, go in `slurm/utilities/`, which is on `PATH` there |
 | `setups/` | Build configs for DFT codes (FHI-aims, SIESTA, VASP, ABINIT) and tmux install scripts |
 | `cleanup/` | Scripts that remove scratch output from DFT and DMFT runs |
 | `obsidian/` | Obsidian Markdown-to-PDF and web-export tooling (see below) |

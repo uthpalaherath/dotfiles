@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+# Browse finished Slurm jobs in fzf, with efficiency and logs.
+# Usage: sj [user] [days]    (default: you, 7 days)
+# -Uthpala Herath
+
+info() {
+  sacct -j "$1" -n -P --units=M --delimiter=$'\037' \
+    -o JobID,JobName,User,Account,Partition,State,ExitCode,Submit,Start,End,ElapsedRaw,Elapsed,Timelimit,TimelimitRaw,AllocCPUS,TotalCPU,ReqMem,MaxRSS,AllocTRES,TRESUsageInMax,NodeList,WorkDir |
+    awk -F'\037' '
+      function secs(t,  d, a, n, i, s) {
+        if (split(t, d, "-") == 2) { s = d[1] * 24; t = d[2] }
+        n = split(t, a, ":")
+        if (n == 3) return ((s + a[1]) * 60 + a[2]) * 60 + a[3]
+        return a[1] * 60 + a[2]
+      }
+      function pct(x, y) { return y > 0 ? sprintf(" (%.0f%%)", 100 * x / y) : "" }
+      NR == 1 { split($0, j, FS) }
+      $18 + 0 > rss { rss = $18 + 0 }
+      match($20, /gres\/gpuutil=[0-9]+/) { v = substr($20, RSTART + 13, RLENGTH - 13) + 0; if (!gpu || v > util) util = v; gpu = 1 }
+      match($20, /gres\/gpumem=[0-9.]+M/) { v = substr($20, RSTART + 12, RLENGTH - 13) + 0; if (v > gmem) gmem = v }
+      END {
+        printf "%s  %s\n%s  exit %s\n\n", j[1], j[2], j[6], j[7]
+        printf "Time      %s of %s%s\n", j[12], j[13], pct(j[11], j[14] * 60)
+        printf "CPU       %s used on %d cores%s\n", j[16], j[15], pct(secs(j[16]), j[11] * j[15])
+        printf "Memory    %.1fG peak task of %.1fG requested%s\n", rss / 1024, j[17] / 1024, pct(rss, j[17] + 0)
+        if (gpu) printf "GPU       %d%% peak util, %.1fG peak memory\n", util, gmem / 1024
+        printf "\nUser      %s (%s)\nPartition %s\nNodes     %s\nTRES      %s\n", j[3], j[4], j[5], j[21], j[19]
+        printf "Submit    %s\nStart     %s\nEnd       %s\nWorkDir   %s\n", j[8], j[9], j[10], j[22]
+      }'
+}
+
+show_log() {
+  local rec f
+  rec=$(sacct --expand-patterns -X -n -P -j "$1" -o "WorkDir,$2" | head -1)
+  f=${rec#*|}
+  [[ -n $f && $f != /* ]] && f="${rec%%|*}/$f"
+  if [[ -r $f && -s $f ]]; then
+    less -R +G "$f"
+  else
+    read -rp "$2 is empty, unreadable or not set: ${f:-none} (enter to return) " _
+  fi
+}
+
+case "${1:-}" in
+  --info) info "$2"; exit ;;
+  --log) show_log "$2" "$3"; exit ;;
+  -h|--help) sed -n '2,3s/^# //p' "$0"; exit ;;
+esac
+
+self=$(realpath "$0")
+sacct -u "${1:-$USER}" -S "now-${2:-7}days" -X -n -P --delimiter=$'\037' -o End,JobID,JobName,Partition,State,Elapsed |
+  sort -r |
+  awk -F'\037' '
+    $5 ~ /^(RUNNING|PENDING|REQUEUED|RESIZING|SUSPENDED)/ || $2 ~ /\[/ { next }
+    {
+      sub(/ by .*/, "", $5)
+      c = $5 == "COMPLETED" ? 32 : $5 == "CANCELLED" ? 90 : $5 ~ /TIMEOUT|PREEMPTED|DEADLINE/ ? 33 : 31
+      printf "%-14s \033[%dm%-13s\033[0m %-16.16s %-30.30s %11s  %s\n", $2, c, $5, $4, $3, $6, substr($1, 6, 11)
+    }' |
+  fzf --ansi --no-sort --header 'enter: stdout | ctrl-e: stderr' \
+      --preview "'$self' --info {1}" --preview-window 'down,60%,wrap' \
+      --bind "enter:execute('$self' --log {1} StdOut)" \
+      --bind "ctrl-e:execute('$self' --log {1} StdErr)"

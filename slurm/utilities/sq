@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Browse queued and running Slurm jobs in fzf, follow logs, cancel.
+# Usage: sq [user]    (default: you)
+# -Uthpala Herath
+
+list() {
+  squeue -u "$1" -h -o '%i %P %j %T %M %R' | column -t
+}
+
+follow_log() {
+  local f
+  f=$(scontrol show job "$1" | sed -n 's/^ *StdOut=//p' | head -1)
+  if [[ -r $f ]]; then
+    tail -n 200 -F "$f"
+  else
+    read -rp "No readable log: ${f:-none} (enter to return) " _
+  fi
+}
+
+cancel() {
+  local a
+  read -rp "Cancel job $1? [y/N] " a
+  [[ $a == y ]] && scancel "$1"
+}
+
+case "${1:-}" in
+  --list) list "$2"; exit ;;
+  --log) follow_log "$2"; exit ;;
+  --cancel) cancel "$2"; exit ;;
+  -h|--help) sed -n '2,3s/^# //p' "$0"; exit ;;
+esac
+
+self=$(realpath "$0")
+user=${1:-$USER}
+list "$user" |
+  fzf --header 'enter: follow log (ctrl-c to return) | ctrl-x: cancel | ctrl-r: refresh' \
+      --preview 'scontrol show job {1}' --preview-window 'down,60%,wrap' \
+      --bind "enter:execute('$self' --log {1})" \
+      --bind "ctrl-x:execute('$self' --cancel {1})+reload('$self' --list '$user')" \
+      --bind "ctrl-r:reload('$self' --list '$user')"
