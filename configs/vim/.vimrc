@@ -248,7 +248,7 @@ autocmd vimrc BufWritePost $MYVIMRC source $MYVIMRC
 " Search
 map <space> /
 map <C-space> ?
-map <silent> <leader><cr> :noh<cr>
+map <silent> <leader><cr> :noh<bar>pclose<cr>
 vnoremap <silent> * :<C-u>call VisualSelection('')<CR>/<C-R>=@/<CR><CR>
 vnoremap <silent> # :<C-u>call VisualSelection('')<CR>?<C-R>=@/<CR><CR>
 vnoremap <silent> <leader>r :call VisualSelection('replace')<CR>

@@ -50,7 +50,7 @@ Fortran is linted with `gfortran -fsyntax-only -Wall` as you type and formatted 
 | Key | Mode | Action |
 | --- | --- | --- |
 | `Space` / `Ctrl-Space` | normal | Search forward / backward |
-| `<leader>Enter` | normal | Clear search highlight |
+| `<leader>Enter` | normal | Clear search highlight and close the preview window (e.g., a hunk preview) |
 | `*` / `#` | visual | Search for the selection forward / backward |
 | `<leader>r` | visual | Replace the selection (prefills `:%s`) |
 | `Ctrl-f` | normal | fzf files |
