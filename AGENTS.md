@@ -36,6 +36,7 @@ Editing the file in this repository changes the live config, so test changes bef
 | `~/.config/{lazygit,navi,yazi,tealdeer}/` | `configs/<tool>/` |
 | `~/.claude/CLAUDE.md` | `configs/CLAUDE.md` (global agent instructions) |
 | `~/.claude/skills/update-apps` | `skills/update-apps` |
+| `~/.claude/skills/vim-tools` | `skills/vim-tools` (clusters only) |
 
 `~/.ssh/config` is not managed here.
 
