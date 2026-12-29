@@ -1,6 +1,6 @@
 ---
 name: update-apps
-description: Check and update the user's self-installed CLI tools (starship, lazygit, delta, dust, bat, ripgrep, btop, yazi, git-lfs, navi, tealdeer, fzf, uv, rclone, tmux, vim, xclip) on DCC, NCShare, or another cluster. Use when asked to update apps/tools or check for new versions.
+description: Check and update the user's self-installed CLI tools (starship, lazygit, delta, dust, bat, ripgrep, btop, yazi, git-lfs, navi, tealdeer, zoxide, fzf, uv, rclone, tmux, vim, xclip) on DCC, NCShare, or another cluster. Use when asked to update apps/tools or check for new versions.
 disable-model-invocation: true
 ---
 
@@ -36,6 +36,7 @@ Don't stage or commit anything.
 | delta | dandavison/delta | `--version` | release tarball |
 | dust | bootandy/dust | `--version` | release tarball |
 | navi | denisidoro/navi | `--version` | release tarball |
+| zoxide | ajeetdsouza/zoxide | `--version` | `zoxide-*-x86_64-unknown-linux-musl.tar.gz`, copy binary, and copy `man/man1/*.1` to `~/.local/share/man/man1/` |
 | git-lfs | git-lfs/git-lfs | `--version` | `git-lfs-linux-amd64-v*.tar.gz` |
 | tealdeer | tealdeer-rs/tealdeer | `tldr --version` | raw asset `tealdeer-linux-x86_64-musl` saved as `tldr`, then `tldr --update` |
 | bat | sharkdp/bat | `--version` | extracted tarball dir becomes `$APPS/bat-X.Y.Z/`, link `$BIN/bat` |
@@ -58,7 +59,7 @@ Every tool in the table is reached through `$BIN` (`~/.local/bin`), which is the
 ## Known layouts
 
 DCC (`APPS=/hpc/group/rescomp/ukh/apps`, `BIN=~/.local/bin`), migrated 2026-11-21:
-- Plain files in `$BIN`: starship, lazygit, delta, dust, navi, git-lfs, tldr, tmux, uv, uvx, rclone.
+- Plain files in `$BIN`: starship, lazygit, delta, dust, navi, zoxide, git-lfs, tldr, tmux, uv, uvx, rclone.
 - `$BIN` symlinks: `btop` -> `$APPS/btop-X.Y.Z/bin/btop`, `bat` -> `$APPS/bat-X.Y.Z/bat`, `rg` -> `$APPS/ripgrep-X.Y.Z/rg`, `yazi` and `ya` -> `$APPS/yazi-X.Y.Z/`, `vim` -> `$APPS/vim-local/bin/vim` (prefix install, prefix stays fixed), `xclip` -> `$APPS/xclip/build/bin/xclip` (git checkout).
 - fzf is `~/.fzf/bin/fzf`, on PATH through fzf's own shell integration.
 
