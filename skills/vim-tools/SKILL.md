@@ -104,7 +104,9 @@ Apple Silicon, zsh, Homebrew in `/opt/homebrew`. The node, coc extensions and Ve
 
 Shadowing: `~/.local/bin` comes before miniforge, which comes before `/opt/homebrew/bin`, and TeX Live is last. So a uv tool wins over a copy in base, but a copy in base wins over Homebrew. TeX Live's older `latexindent` behind the Homebrew one is expected. Leave it alone.
 
-fortls and fprettify were in miniforge `base` as of 2026-12-29 (fortls from pip, fprettify from conda). If they still are, install them with uv, check that the uv copies win, then ask before removing the base copies. The approval in the cluster shadowing section doesn't cover the Mac.
+fortls (pip) and fprettify (conda) were removed from miniforge `base` on 2026-12-29, after the uv copies were in place. If a tool from the table turns up in base again, install it with uv, check that the uv copy wins, then ask before removing the base copy. The approval in the cluster shadowing section doesn't cover the Mac.
+
+The shell sets `PYTHONDONTWRITEBYTECODE=1`, so fprettify prints its `SyntaxWarning` on every run unless it is installed with compiled bytecode: `uv tool install --reinstall --compile-bytecode fprettify`. Do this again after an upgrade if the warning comes back.
 
 For coc extensions, BSD `script` takes the command as plain arguments and has no `-c`:
 
@@ -149,4 +151,4 @@ Report what was installed, updated, left alone or failed, in a few lines.
 
 - DCC (RHEL 9): installed 2026-12-29 with clangd 23.1.0, texlab 5.26.0, latexindent 4.0.3, chktex 1.7.10, fortls 3.2.2, fprettify 0.3.7.
 - NCShare (Ubuntu 24.04): installed 2026-12-29 with the same versions as DCC. `gfortran` 13.3.0 is the system one and node 22.15.0 comes from nvm. Nothing was shadowed by base.
-- Mac (arm64): added 2026-12-29. All the Verify checks passed with the versions already installed, and the `script` form ran vim. No installs or updates have been run through this skill yet.
+- Mac (arm64): first run 2026-12-29. Updated ruff to 0.17.8 and coc-pyright to 1.1.414, and moved fortls 3.2.2 and fprettify 0.3.7 from base to uv. All the Verify checks passed.
