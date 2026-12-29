@@ -148,5 +148,5 @@ Report what was installed, updated, left alone or failed, in a few lines.
 ## Status
 
 - DCC (RHEL 9): installed 2026-12-29 with clangd 23.1.0, texlab 5.26.0, latexindent 4.0.3, chktex 1.7.10, fortls 3.2.2, fprettify 0.3.7.
-- NCShare (Ubuntu 24.04): not tested yet. Check for `gfortran` and nvm first, and update this line after the first run.
+- NCShare (Ubuntu 24.04): installed 2026-12-29 with the same versions as DCC. `gfortran` 13.3.0 is the system one and node 22.15.0 comes from nvm. Nothing was shadowed by base.
 - Mac (arm64): added 2026-12-29. All the Verify checks passed with the versions already installed, and the `script` form ran vim. No installs or updates have been run through this skill yet.
