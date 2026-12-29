@@ -14,6 +14,9 @@ augroup vimrc
   autocmd!
 augroup END
 
+" Avoid AI processes on login nodes
+let g:on_login_node = hostname() =~# '^\%(dcc-\)\=login-'
+
 """ Plugin Manager
 " Plugins load only at startup: re-sourcing this file re-applies settings without
 " reloading plugins (vim-smoothie and vim-pencil error when loaded twice).
@@ -48,7 +51,7 @@ Plug 'tiagofumo/vim-nerdtree-syntax-highlight'
 Plug 'neoclide/coc.nvim', {'branch': 'release'}
 Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
 Plug 'junegunn/fzf.vim'
-Plug 'github/copilot.vim'
+Plug 'github/copilot.vim', g:on_login_node ? { 'on': [] } : {}
 Plug 'madox2/vim-ai'
 
 " Lazy-loaded utilities
@@ -573,10 +576,12 @@ vnoremap <silent><nowait><expr> <C-u> coc#float#has_scroll() ? coc#float#scroll(
 
 """ github-copilot
 let g:copilot_no_tab_map = v:true
-imap <silent><script><expr> <C-e> copilot#Accept('\<CR>')
-imap <C-L> <Plug>(copilot-accept-word)
-imap <C-j> <Plug>(copilot-next)
-imap <C-k> <Plug>(copilot-previous)
+if !g:on_login_node
+  imap <silent><script><expr> <C-e> copilot#Accept('\<CR>')
+  imap <C-L> <Plug>(copilot-accept-word)
+  imap <C-j> <Plug>(copilot-next)
+  imap <C-k> <Plug>(copilot-previous)
+endif
 
 """ FZF
 let $FZF_DEFAULT_COMMAND = 'rg --files --follow --type-not sql'

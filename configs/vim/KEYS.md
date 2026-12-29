@@ -39,6 +39,8 @@ Fortran is linted with `gfortran -fsyntax-only -Wall` as you type and formatted 
 
 ## Copilot
 
+Copilot and these mappings are off on DCC and NCShare login nodes (hostname `dcc-login-*` or `login-*`).
+
 | Key | Mode | Action |
 | --- | --- | --- |
 | `Ctrl-e` | insert | Accept suggestion |
