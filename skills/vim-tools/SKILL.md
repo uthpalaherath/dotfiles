@@ -99,7 +99,7 @@ Apple Silicon, zsh, Homebrew in `/opt/homebrew`. The node, coc extensions and Ve
 1. Resolve every tool in a clean login shell: `env -i HOME=$HOME USER=$USER TERM=xterm zsh -lic 'whence -ap TOOL'`. Ignore the `can't change option: zle` warnings.
 2. Get the latest versions. Run `brew update`, then `brew outdated --json=v2 <pkgs>` for the Homebrew tools. Use PyPI and npm for the rest, as in the cluster procedure.
 3. Show the same table, and stop here for `check`.
-4. Run `brew upgrade --dry-run <pkgs>` before the real one. Always name the packages, since a bare `brew upgrade` upgrades everything. Stop and ask if it would also upgrade `gcc`, `macvim` (pinned) or anything unrelated.
+4. Run `brew upgrade --dry-run <pkgs>` before the real one. Always name the packages, since a bare `brew upgrade` upgrades everything. Stop and ask if it would also upgrade `gcc`, `macvim` or anything unrelated. Don't pin `macvim`: it links to versioned ruby, python and lua libraries, so a pin blocks the rebuild it needs when one of those is upgraded, and it stops launching.
 5. Verify as in the last section, in the clean zsh shell. Homebrew removes its own old versions, so there's nothing to clean up except the scratch dir.
 
 Shadowing: `~/.local/bin` comes before miniforge, which comes before `/opt/homebrew/bin`, and TeX Live is last. So a uv tool wins over a copy in base, but a copy in base wins over Homebrew. TeX Live's older `latexindent` behind the Homebrew one is expected. Leave it alone.
