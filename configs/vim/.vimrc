@@ -139,6 +139,7 @@ set redrawtime=10000
 set shortmess-=S        " show search match count
 set diffopt+=iwhiteall,filler
 silent! set diffopt+=algorithm:histogram,indent-heuristic,linematch:60   " align changed lines within hunks
+silent! set diffopt+=inline:word   " highlight changed words within a line
 silent! set smoothscroll            " scroll wrapped lines by screen line
 silent! set jumpoptions=stack       " browser-like <C-o>/<C-i> jumplist
 set diffexpr=""
