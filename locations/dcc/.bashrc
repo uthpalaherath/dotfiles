@@ -104,24 +104,6 @@ if [[ $- == *i* ]]; then
 fi
 export EDITOR="vim"
 
-# rgf: fuzzy-search inside files, open the match in vim
-rgf() {
-  local sel
-  sel=$(rg --line-number --no-heading --color=always "${1:-}" |
-        fzf --ansi --delimiter : --preview 'bat --color=always --style=numbers --highlight-line {2} {1}' --preview-window '+{2}/2') || return
-  vim "+$(cut -d: -f2 <<< "$sel")" "${sel%%:*}"
-}
-
-sq() {
-  local list="squeue -u '${1:-$USER}' -h -o '%i %P %j %T %M %R' | column -t"
-  bash -c "$list" |
-    fzf --header 'enter: follow log (ctrl-c to return) | ctrl-x: cancel | ctrl-r: refresh' \
-        --preview 'scontrol show job {1}' --preview-window 'down,60%,wrap' \
-        --bind 'enter:execute(f=$(scontrol show job {1} | sed -n "s/^ *StdOut=//p" | head -1); if [ -r "$f" ]; then tail -n 200 -F "$f"; else read -rp "No readable log: $f (enter to return) " _; fi)' \
-        --bind "ctrl-x:execute(read -rp 'Cancel job '{1}'? [y/N] ' a; [ \"\$a\" = y ] && scancel {1})+reload($list)" \
-        --bind "ctrl-r:reload($list)"
-}
-
 # Modules
 export MODULEPATH="/hpc/group/blumlab/modulefiles/:$MODULEPATH"
 
@@ -247,6 +229,25 @@ function y() {
     echo -e -n "\x1b[6 q"
     [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
     rm -f -- "$tmp"
+}
+
+# rgf: fuzzy-search inside files, open the match in vim
+rgf() {
+  local sel
+  sel=$(rg --line-number --no-heading --color=always "${1:-}" |
+        fzf --ansi --delimiter : --preview 'bat --color=always --style=numbers --highlight-line {2} {1}' --preview-window '+{2}/2') || return
+  vim "+$(cut -d: -f2 <<< "$sel")" "${sel%%:*}"
+}
+
+# fzf for squeue commands
+sq() {
+  local list="squeue -u '${1:-$USER}' -h -o '%i %P %j %T %M %R' | column -t"
+  bash -c "$list" |
+    fzf --header 'enter: follow log (ctrl-c to return) | ctrl-x: cancel | ctrl-r: refresh' \
+        --preview 'scontrol show job {1}' --preview-window 'down,60%,wrap' \
+        --bind 'enter:execute(f=$(scontrol show job {1} | sed -n "s/^ *StdOut=//p" | head -1); if [ -r "$f" ]; then tail -n 200 -F "$f"; else read -rp "No readable log: $f (enter to return) " _; fi)' \
+        --bind "ctrl-x:execute(read -rp 'Cancel job '{1}'? [y/N] ' a; [ \"\$a\" = y ] && scancel {1})+reload($list)" \
+        --bind "ctrl-r:reload($list)"
 }
 
 #------------------------------------------- PATHS -------------------------------------------
