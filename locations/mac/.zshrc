@@ -301,6 +301,10 @@ alias vault="cd '/Users/ukh/Library/Mobile Documents/iCloud~md~obsidian/Document
 command -v starship >/dev/null && eval "$(starship init zsh)"
 
 # plugins
+source /opt/homebrew/opt/fzf-tab/share/fzf-tab/fzf-tab.zsh
+zstyle ':completion:*' menu no
+zstyle ':completion:*:descriptions' format '[%d]'
+zstyle ':fzf-tab:complete:(cd|z|__zoxide_z):*' fzf-preview 'tree -C -L 2 $realpath'
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 

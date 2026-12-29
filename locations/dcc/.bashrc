@@ -112,6 +112,16 @@ rgf() {
   vim "+$(cut -d: -f2 <<< "$sel")" "${sel%%:*}"
 }
 
+sq() {
+  local list="squeue -u '${1:-$USER}' -h -o '%i %P %j %T %M %R' | column -t"
+  bash -c "$list" |
+    fzf --header 'enter: follow log (ctrl-c to return) | ctrl-x: cancel | ctrl-r: refresh' \
+        --preview 'scontrol show job {1}' --preview-window 'down,60%,wrap' \
+        --bind 'enter:execute(f=$(scontrol show job {1} | sed -n "s/^ *StdOut=//p" | head -1); if [ -r "$f" ]; then tail -n 200 -F "$f"; else read -rp "No readable log: $f (enter to return) " _; fi)' \
+        --bind "ctrl-x:execute(read -rp 'Cancel job '{1}'? [y/N] ' a; [ \"\$a\" = y ] && scancel {1})+reload($list)" \
+        --bind "ctrl-r:reload($list)"
+}
+
 # Modules
 export MODULEPATH="/hpc/group/blumlab/modulefiles/:$MODULEPATH"
 

@@ -18,6 +18,7 @@
    tool = vimdiff
    prompt = false
    colorMoved = default
+   algorithm = histogram
 
 [alias]
    aic = ai-commit
@@ -34,6 +35,16 @@
    trustExitCode = true
 [mergetool]
    keepBackup = false
+
+[rerere]
+   enabled = true
+
+[push]
+   autoSetupRemote = true
+
+[rebase]
+   autosquash = true
+   autostash = true
 
 [submodule]
 	recurse = true
