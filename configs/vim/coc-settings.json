@@ -24,6 +24,8 @@
     "typeParameter": "\uea92", "default": "\ueb63"
   },
 
+  "extensions.updateCheck": "weekly",
+
   "semanticTokens.enable": true,
 
   "python.formatting.provider": "none",

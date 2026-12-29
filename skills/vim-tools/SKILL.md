@@ -1,28 +1,29 @@
 ---
 name: vim-tools
-description: Install and update the external linters, formatters and language servers that vim/coc.nvim uses (ruff, fortls, fprettify, shellcheck, shfmt, clangd, texlab, chktex, latexindent, node, coc extensions) on DCC or NCShare. Use when asked to set up, install, update or check vim's linting, fixing or LSP tools on a cluster.
+description: Install and update the external linters, formatters and language servers that vim/coc.nvim uses (ruff, fortls, fprettify, shellcheck, shfmt, clangd, texlab, chktex, latexindent, node, coc extensions) on DCC, NCShare or the Mac. Use when asked to set up, install, update or check vim's linting, fixing or LSP tools.
 disable-model-invocation: true
 ---
 
-# Install and update vim's lint, format and LSP tools on a cluster
+# Install and update vim's lint, format and LSP tools
 
-Arguments: an optional cluster (`dcc`, `ncshare`), tool names, and/or `check` for a report only, e.g., `/vim-tools ncshare clangd texlab`. With no tools named, install every missing tool below and update every outdated one.
+Arguments: an optional target (`dcc`, `ncshare`, `mac`), tool names, and/or `check` for a report only, e.g., `/vim-tools ncshare clangd texlab`. With no tools named, install every missing tool below and update every outdated one. With no target named, use the machine this is running on.
 
-The Mac gets these from Homebrew, so this skill doesn't cover it. Vim itself belongs to `/update-apps`, and vim plugins to `:PlugUpdate`.
+For the Mac, read "On the Mac" first. It replaces the paths, install methods and shadowing rules below, which are for the clusters. Vim itself belongs to `/update-apps` on the clusters and Homebrew on the Mac, and vim plugins to `:PlugUpdate`.
 
 The list of tools comes from the coc.nvim comment block in `~/dotfiles/configs/vim/.vimrc` and from `~/dotfiles/configs/vim/coc-settings.json`. Read both first. If they name a tool that isn't in the table below, or no longer use one that is, say so.
 
 ## Where to run
 
 - On a compute node of the target cluster (check `hostname`): run commands directly.
-- On a login node (`*login*`), on the Mac, or on a different cluster: run each command through `ssh dcc-agent '<cmd>'` or `ssh ncshare-agent '<cmd>'`. Never run anything on a login node.
+- Target `mac`: run commands directly on the Mac. It can't be reached from a cluster, so say so and stop there.
+- Cluster target from a login node (`*login*`), the Mac, or a different cluster: run each command through `ssh dcc-agent '<cmd>'` or `ssh ncshare-agent '<cmd>'`. Never run anything on a login node.
 - If the alias is missing (as on DCC, where `~/.ssh/config` has no agent aliases), say the target is unreachable from here and stop.
 
-## Paths
+## Paths (clusters)
 
 `BIN=~/.local/bin` on both clusters. `APPS=/hpc/group/rescomp/ukh/apps` on DCC and `APPS=~/apps` on NCShare. Same convention as `/update-apps`: single binaries are plain files in `$BIN`, and anything with more than a binary goes in `$APPS/<tool>-X.Y.Z/` with a `$BIN` symlink. No `.bashrc` edits are needed.
 
-## Tools
+## Tools (clusters)
 
 | Tool | Used for | Version cmd | Source and method |
 |---|---|---|---|
@@ -41,7 +42,7 @@ The list of tools comes from the coc.nvim comment block in `~/dotfiles/configs/v
 
 `latexmk` and a TeX distribution are out of scope. The vimrc turns off vimtex compilation when `latexmk` is missing.
 
-## Procedure
+## Procedure (clusters)
 
 1. Resolve every tool in a clean login shell, because an inherited PATH can be stale: `env -i HOME=$HOME USER=$USER TERM=xterm bash -lic 'type -a -P TOOL'`. `-a` matters, since the first hit is what vim runs and later hits show shadowing.
 2. Get the latest versions from `https://api.github.com/repos/<repo>/releases/latest` (`.tag_name`), `https://pypi.org/pypi/<pkg>/json` (`.info.version`), and `https://registry.npmjs.org/<ext>/latest` (`.version`). Query them in parallel.
@@ -54,7 +55,7 @@ The list of tools comes from the coc.nvim comment block in `~/dotfiles/configs/v
 
 Don't stage or commit anything.
 
-## Shadowing by base conda
+## Shadowing by base conda (clusters)
 
 `.bashrc` activates miniforge `base` after adding `$BIN` to PATH, so a copy in base wins over the one in `$BIN` and updates to `$BIN` have no effect. Don't reorder PATH, because that would change which `python3` and other tools win.
 
@@ -67,7 +68,7 @@ Then check that `<miniforge>/bin` and `site-packages/<pkg>` no longer have the t
 
 Found and removed on DCC 2026-12-29: ruff, fortls, texlab and chktex in base from conda, and fprettify from pip. That fortls was also broken: the package metadata said 3.2.2 but the code that ran was 1.12.0. So trust `fortls --version`, not `mamba list`.
 
-## chktex
+## chktex (clusters)
 
 Use a dedicated env, never base:
 
@@ -82,9 +83,38 @@ Take the latest version from `mamba search -c conda-forge --override-channels ch
 
 The vimrc asks for node >= 20.19. `.bashrc` puts the highest version under `~/.nvm/versions/node/` on PATH. If node is missing or too old, `. ~/.nvm/nvm.sh && nvm install --lts`. If it meets the minimum, leave it alone and just mention a newer LTS, because global npm packages don't carry over to a new version. Don't remove old node versions without asking.
 
+## On the Mac
+
+Apple Silicon, zsh, Homebrew in `/opt/homebrew`. The node, coc extensions and Verify sections apply here too, with the differences noted below.
+
+| Tool | Method |
+|---|---|
+| ruff, fortls, fprettify | `uv tool install <pkg>`, `uv tool upgrade <pkg>` |
+| shellcheck, shfmt, texlab, latexindent | `brew install <pkg>`, `brew upgrade <pkg>` |
+| clangd | Apple's `/usr/bin/clangd` from the Command Line Tools, updated by macOS Software Update. Report only. Don't install Homebrew `llvm` for it |
+| chktex | TeX Live, `/Library/TeX/texbin/chktex`. Homebrew has no formula. Report only, because `tlmgr` needs sudo and TeX Live releases are upgraded by hand |
+| gfortran | Homebrew `gcc`. Report only, because the science codes under `~/apps` may be linked against its libraries |
+| node | nvm |
+
+1. Resolve every tool in a clean login shell: `env -i HOME=$HOME USER=$USER TERM=xterm zsh -lic 'whence -ap TOOL'`. Ignore the `can't change option: zle` warnings.
+2. Get the latest versions. Run `brew update`, then `brew outdated --json=v2 <pkgs>` for the Homebrew tools. Use PyPI and npm for the rest, as in the cluster procedure.
+3. Show the same table, and stop here for `check`.
+4. Run `brew upgrade --dry-run <pkgs>` before the real one. Always name the packages, since a bare `brew upgrade` upgrades everything. Stop and ask if it would also upgrade `gcc`, `macvim` (pinned) or anything unrelated.
+5. Verify as in the last section, in the clean zsh shell. Homebrew removes its own old versions, so there's nothing to clean up except the scratch dir.
+
+Shadowing: `~/.local/bin` comes before miniforge, which comes before `/opt/homebrew/bin`, and TeX Live is last. So a uv tool wins over a copy in base, but a copy in base wins over Homebrew. TeX Live's older `latexindent` behind the Homebrew one is expected. Leave it alone.
+
+fortls and fprettify were in miniforge `base` as of 2026-12-29 (fortls from pip, fprettify from conda). If they still are, install them with uv, check that the uv copies win, then ask before removing the base copies. The approval in the cluster shadowing section doesn't cover the Mac.
+
+For coc extensions, BSD `script` takes the command as plain arguments and has no `-c`:
+
+```
+timeout 120 script -q /dev/null vim -i NONE -c 'CocUpdateSync' -c 'qa!' </dev/null
+```
+
 ## coc extensions
 
-Vim installs missing extensions from `g:coc_global_extensions` by itself on startup. To do it without a UI, vim needs a pty. Don't use `vim -es`, which skips the vimrc and exits 1 without updating anything.
+Vim installs missing extensions from `g:coc_global_extensions` by itself on startup. To do it without a UI, vim needs a pty (this is the Linux form, see "On the Mac" for the other one). Don't use `vim -es`, which skips the vimrc and exits 1 without updating anything.
 
 ```
 timeout 120 script -qec "vim -i NONE -c 'CocUpdateSync' -c 'qa!'" /dev/null </dev/null
@@ -102,7 +132,7 @@ Running vim sessions keep the old servers until `:CocRestart`, so remind the use
 
 ## Verify
 
-In a clean login shell, check that each tool resolves to `$BIN` first and prints the expected version. Then run each one on a small file in the scratch dir, because a version string doesn't show that it works:
+In a clean login shell, check that each tool resolves to the expected path first (`$BIN` on the clusters) and prints the expected version. Then run each one on a small file in the scratch dir, because a version string doesn't show that it works:
 
 - `ruff check` on a file with an unused import reports F401.
 - `printf 'program a\nx=1\nend program\n' | fprettify --silent -` indents the body and prints `x = 1`. A `SyntaxWarning` on the first run is harmless.
@@ -119,3 +149,4 @@ Report what was installed, updated, left alone or failed, in a few lines.
 
 - DCC (RHEL 9): installed 2026-12-29 with clangd 23.1.0, texlab 5.26.0, latexindent 4.0.3, chktex 1.7.10, fortls 3.2.2, fprettify 0.3.7.
 - NCShare (Ubuntu 24.04): not tested yet. Check for `gfortran` and nvm first, and update this line after the first run.
+- Mac (arm64): added 2026-12-29. All the Verify checks passed with the versions already installed, and the `script` form ran vim. No installs or updates have been run through this skill yet.
