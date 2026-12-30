@@ -577,8 +577,6 @@ inoremap <silent><nowait><expr> <C-d> coc#float#has_scroll() ? "\<c-r>=coc#float
 inoremap <silent><nowait><expr> <C-u> coc#float#has_scroll() ? "\<c-r>=coc#float#scroll(0,3)\<cr>" : "\<C-u>"
 vnoremap <silent><nowait><expr> <C-d> coc#float#has_scroll() ? coc#float#scroll(1,3) : "\<Cmd>call smoothie#do(\"\\<C-D>\")\<CR>"
 vnoremap <silent><nowait><expr> <C-u> coc#float#has_scroll() ? coc#float#scroll(0,3) : "\<Cmd>call smoothie#do(\"\\<C-U>\")\<CR>"
-vnoremap <C-f> <Cmd>call smoothie#do("\<lt>C-F>")<CR>
-let g:smoothie_remapped_commands = ['<S-Down>', '<PageDown>', '<C-B>', '<S-Up>', '<PageUp>', 'z+', 'z^', 'zt', 'z<CR>', 'z.', 'zz', 'z-', 'zb']
 
 """ github-copilot
 let g:copilot_no_tab_map = v:true

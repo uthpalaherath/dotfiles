@@ -23,7 +23,6 @@ Custom mappings from `configs/vim/.vimrc` plus the plugin defaults worth knowing
 | `<leader>cq` | normal | Apply the preferred fix on the current line, no menu |
 | `Ctrl-o` / `Ctrl-i` | normal | Jump back / forward (stock Vim) |
 | `Ctrl-d` / `Ctrl-u` | normal, insert, visual | Scroll an open popup, otherwise smooth-scroll |
-| `Ctrl-f` | visual | Smooth-scroll one page down |
 | `Tab` / `S-Tab` | insert | Next / previous completion item |
 | `Enter` | insert | Accept completion |
 | `Ctrl-Space` | insert | Open completion |
