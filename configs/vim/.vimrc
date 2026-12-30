@@ -194,6 +194,10 @@ autocmd vimrc FileType yaml setlocal ts=2 sts=2 sw=2 expandtab
 let fortran_free_source=1
 let fortran_do_enddo=1
 let fortran_more_precise=1
+let g:WebDevIconsUnicodeDecorateFileNodesExtensionSymbols = get(g:, 'WebDevIconsUnicodeDecorateFileNodesExtensionSymbols', {})
+for s:ext in ['f', 'for', 'f77', 'f90', 'f95', 'f03', 'f08']
+  let g:WebDevIconsUnicodeDecorateFileNodesExtensionSymbols[s:ext] = "\U000F121A"
+endfor
 
 " Change current working directory to file dir (set g:my_auto_lcd = 1 to enable)
 let g:my_auto_lcd = get(g:, 'my_auto_lcd', 0)
@@ -573,6 +577,8 @@ inoremap <silent><nowait><expr> <C-d> coc#float#has_scroll() ? "\<c-r>=coc#float
 inoremap <silent><nowait><expr> <C-u> coc#float#has_scroll() ? "\<c-r>=coc#float#scroll(0,3)\<cr>" : "\<C-u>"
 vnoremap <silent><nowait><expr> <C-d> coc#float#has_scroll() ? coc#float#scroll(1,3) : "\<Cmd>call smoothie#do(\"\\<C-D>\")\<CR>"
 vnoremap <silent><nowait><expr> <C-u> coc#float#has_scroll() ? coc#float#scroll(0,3) : "\<Cmd>call smoothie#do(\"\\<C-U>\")\<CR>"
+vnoremap <C-f> <Cmd>call smoothie#do("\<lt>C-F>")<CR>
+let g:smoothie_remapped_commands = ['<S-Down>', '<PageDown>', '<C-B>', '<S-Up>', '<PageUp>', 'z+', 'z^', 'zt', 'z<CR>', 'z.', 'zz', 'z-', 'zb']
 
 """ github-copilot
 let g:copilot_no_tab_map = v:true
