@@ -78,7 +78,7 @@ if [ $? -eq 0  ]; then
 fi
 unset __mamba_setup
 # <<< mamba initialize <<<
-mamba activate base
+[ "$CONDA_DEFAULT_ENV" = base ] || mamba activate base
 export UV_CACHE_DIR=/work/${USER}/tmp
 
 # ripgrep defaults
