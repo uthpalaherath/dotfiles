@@ -54,7 +54,7 @@ ADVICE = {
         "Each start on gpu-hp or interactive-gpu can preempt a job on the gpu "
         "partition, which loses its work since the last checkpoint. Combine "
         "short tasks into fewer, longer jobs, or run short interruptible work "
-        "on gpu, where it can't preempt anyone.",
+        "on gpu, where it can't preempt other H200 jobs.",
         "combine-short-tasks-into-one-job",
     ),
     "failures": (
@@ -140,9 +140,19 @@ CFG = {
     "preemptible_label": "gpu-partition",
     "cpu_per_gpu_max": CPU_PER_GPU_MAX,
     "mem_per_gpu_max_gb": MEM_PER_GPU_MAX_GB,
-    # Same as DCC until there is NCShare data to calibrate on. NCShare has 32
-    # GPUs, so expect to lower some of these.
-    "thresholds": {},
+    # Calibrated on NCShare data from Dec 2026 to flag about 1-4 users per
+    # pattern per week. Keep in step with the Usage monitoring table in the
+    # GPU guide.
+    "thresholds": {
+        "short_min": 40,
+        "fail_min": 20,
+        "cancel_min": 10,
+        "timeout_min": 12,
+        "restart_min": 15,
+        "restart_gpu_hours": 20,
+        "walltime_jobs": 10,
+        "mem_min": 10,
+    },
     "advice": ADVICE,
     "policy_url": "https://userguide.ncshare.org/guides/gpu/",
     "get_emails": get_emails,
@@ -152,7 +162,7 @@ CFG = {
     "cc": ["uthpala.herath@duke.edu", "info@ncshare.org"],
     "help_email": "info@ncshare.org",
     "signature": "NCShare",
-    "out_dir": "/data/admin/reports/gpu-monitor",
+    "out_dir": "/data/admin/reports/h200-monitor",
 }
 
 if __name__ == "__main__":

@@ -160,7 +160,9 @@ def load_jobs(start, end, partitions):
     GPU use: whether any step recorded nonzero gres/gpuutil or gres/gpumem.
     Slurm records one value per task, so this can't tell a session that never
     used its GPU from one that stopped using it before the end. Steps without
-    these fields leave the job's GPU use unknown (None), never idle.
+    these fields leave that run's GPU use unknown (None), never idle. sacct
+    lists each run's steps right after the run's own row, so GPU use is kept
+    per run of a requeued job.
     """
     out = run(
         [
@@ -178,7 +180,7 @@ def load_jobs(start, end, partitions):
             "--format=" + ",".join(FIELDS),
         ]
     )
-    jobs, peak, gpu_used = [], {}, {}
+    jobs, peak = [], {}
     for line in out.splitlines():
         f = line.split("|")
         if len(f) < len(FIELDS):
@@ -197,15 +199,10 @@ def load_jobs(start, end, partitions):
                     busy = int(util.group(1)) > 0 or int(gmem.group(1)) > 0
                 else:
                     busy = None
-                # Any busy step makes the job busy; otherwise one step
+                # Any busy step makes the run busy; otherwise one step
                 # without data leaves it unknown.
-                prev = gpu_used.get(jid, False)
-                if prev is True or busy is True:
-                    gpu_used[jid] = True
-                elif prev is None or busy is None:
-                    gpu_used[jid] = None
-                else:
-                    gpu_used[jid] = False
+                if jobs and jobs[-1]["JobIDRaw"] == jid:
+                    jobs[-1]["_steps_busy"].append(busy)
             continue
         r["state"] = r["State"].split()[0]
         r["elapsed"] = int(r["ElapsedRaw"] or 0)
@@ -213,11 +210,18 @@ def load_jobs(start, end, partitions):
         r["start"] = parse_time(r["Start"])
         r["end"] = parse_time(r["End"])
         r["cpus"], r["mem_gb"], r["gpus"] = tres(r["AllocTRES"])
+        r["_steps_busy"] = []
         jobs.append(r)
     for r in jobs:
         # Missing metrics stay None, never 0, as the policy requires.
         r["peak_gb"] = peak.get(r["JobIDRaw"])
-        r["gpu_used"] = gpu_used.get(r["JobIDRaw"])
+        busy = r.pop("_steps_busy")
+        if True in busy:
+            r["gpu_used"] = True
+        elif not busy or None in busy:
+            r["gpu_used"] = None
+        else:
+            r["gpu_used"] = False
     return jobs
 
 
@@ -423,18 +427,30 @@ def analyze(jobs, now, cfg):
                 lambda r: f"{r['cpus']} cpu, {r['mem_gb']:.0f}G",
             )
 
-        idle = [
-            r for r in rs if session_name(r) and r["gpus"] and r["gpu_used"] is False
+        idle_runs = [
+            r
+            for r in rs
+            if session_name(r) and r["gpus"] and r["end"] and r["gpu_used"] is False
         ]
-        idle_gpu_h = sum(r["elapsed"] * r["gpus"] for r in idle) / 3600
+        idle_gpu_h = sum(r["elapsed"] * r["gpus"] for r in idle_runs) / 3600
         if idle_gpu_h >= T["idle_gpu_hours"]:
+            idle = one_per_job(idle_runs)
+            for r in idle:
+                runs = [x for x in idle_runs if x["JobIDRaw"] == r["JobIDRaw"]]
+                r["_idle_runs"] = len(runs)
+                r["_idle_gpu_h"] = sum(x["elapsed"] * x["gpus"] for x in runs) / 3600
             flag(
                 user,
                 "idle_sessions",
                 f"{len(idle)} interactive sessions held {idle_gpu_h:.0f} GPU-hours "
                 f"with no GPU utilization or GPU memory use recorded",
                 idle,
-                lambda r: f"{session_name(r)}, {r['gpus']} gpu",
+                lambda r: f"{session_name(r)}, {r['gpus']} gpu"
+                + (
+                    f", {r['_idle_runs']} idle runs, {r['_idle_gpu_h']:.1f} GPU-h"
+                    if r["_idle_runs"] > 1
+                    else ""
+                ),
             )
 
     # Restarts of preemptible jobs: -D keeps one row per attempt of a requeued job.
@@ -449,7 +465,7 @@ def analyze(jobs, now, cfg):
         gpu_h = sum(r["elapsed"] * r["gpus"] for r in rs) / 3600
         if gpu_h < T["restart_gpu_hours"]:
             continue
-        ran = [r for r in rs if r["elapsed"] > 0] or rs
+        ran = [r for r in rs if r["elapsed"] > 0 and r["end"]] or rs
         last = max(ran, key=lambda r: r["end"] or now)
         last["_attempts"], last["_gpu_h"] = len(rs), gpu_h
         restart_hits[last["User"]].append(last)

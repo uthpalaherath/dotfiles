@@ -46,7 +46,7 @@ ADVICE = {
         "Each start on h200-hp or h200-shared can preempt a scavenger-h200 job, "
         "which loses its work since the last checkpoint. Combine short tasks "
         "into fewer, longer jobs, or run short interruptible work on "
-        "scavenger-h200, where it can't preempt anyone.",
+        "scavenger-h200, where it can't preempt other H200 jobs.",
         "combine-short-tasks-into-one-job",
     ),
     "failures": (
