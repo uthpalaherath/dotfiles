@@ -29,7 +29,7 @@ Custom mappings from `configs/vim/.vimrc` plus the plugin defaults worth knowing
 
 Saving a Python file formats it with ruff, applies ruff fixes, and sorts imports. Every save trims trailing whitespace and trailing blank lines.
 
-Fortran is linted with `gfortran -fsyntax-only -Wall` as you type and formatted by fprettify on `<leader>cf`. Module `.mod` files go to `~/.cache/gfortran-lint`, so open a module's source once before files that `use` it lint cleanly. LaTeX gets texlab diagnostics as you type, chktex warnings on save, and latexindent formatting on `<leader>cf`.
+Fortran is linted with `gfortran -fsyntax-only -Wall` as you type and formatted by fprettify on `<leader>cf`. Module `.mod` files go to `~/.cache/gfortran-lint`, so open a module's source once before files that `use` it lint cleanly. MPI include paths come from `mpifort -show`, so load the MPI module before starting vim. `gd` and `K` on MPI routines use the interface stub in `configs/vim/fortran-stubs/mpi.f90`, which is never linted or compiled. LaTeX gets texlab diagnostics as you type, chktex warnings on save, and latexindent formatting on `<leader>cf`.
 
 | Command | Action |
 | --- | --- |

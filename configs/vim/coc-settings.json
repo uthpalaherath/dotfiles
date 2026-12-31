@@ -51,8 +51,9 @@
   "diagnostic-languageserver.formatFiletypes": { "fortran": "fprettify" },
   "diagnostic-languageserver.linters": {
     "gfortran": {
-      "command": "gfortran",
-      "args": ["-fsyntax-only", "-fdiagnostics-plain-output", "-Wall", "-ffree-line-length-none",
+      "command": "sh",
+      "args": ["-c", "case \"$*\" in *fortran-stubs*) exit 0;; esac; exec gfortran $(mpifort -show 2>/dev/null | tr ' ' '\\n' | grep '^-I') \"$@\"", "gfortran",
+               "-fsyntax-only", "-fdiagnostics-plain-output", "-Wall", "-ffree-line-length-none",
                "-J", "${userHome}/.cache/gfortran-lint", "-I", "${userHome}/.cache/gfortran-lint",
                "-I", "%dirname", "%tempfile"],
       "isStdout": false,
@@ -90,6 +91,7 @@
     },
     "fortran": {
       "command": "fortls",
+      "args": ["--source_dirs", "${userHome}/dotfiles/configs/vim/fortran-stubs", "**"],
       "filetypes": ["fortran"],
       "rootPatterns": [".fortls", ".git", "Makefile"]
     }
