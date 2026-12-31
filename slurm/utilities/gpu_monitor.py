@@ -447,7 +447,7 @@ def analyze(jobs, now, cfg):
                 idle,
                 lambda r: f"{session_name(r)}, {r['gpus']} gpu"
                 + (
-                    f", {r['_idle_runs']} idle runs, {r['_idle_gpu_h']:.1f} GPU-h"
+                    f", {r['_idle_runs']} idle runs, {r['_idle_gpu_h']:.1f} GPU-hours"
                     if r["_idle_runs"] > 1
                     else ""
                 ),
@@ -476,7 +476,7 @@ def analyze(jobs, now, cfg):
             f"{len(hits)} {label} job(s) restarted {T['restart_min']}+ times without "
             f"completing",
             hits,
-            lambda r: f"{r['_attempts']} attempts, {r['_gpu_h']:.1f} GPU-h",
+            lambda r: f"{r['_attempts']} attempts, {r['_gpu_h']:.1f} GPU-hours",
         )
 
     # Attribute each preemption to the high-priority job that started on the
@@ -514,7 +514,7 @@ def analyze(jobs, now, cfg):
                 f"{len(d)} high-priority jobs under 5 minutes preempted {n_victims} "
                 f"{label} jobs",
                 list(d.values()),
-                lambda r: f"preempted {r['_victims']}",
+                lambda r: f"requested {r['gpus']} gpu, preempted {r['_victims']}",
             )
 
     return flags
