@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Browse finished Slurm jobs in fzf, with efficiency and logs.
-# Usage: sj [user] [days]    (default: you, 7 days)
+# Usage: sj [-p partition] [user] [days]    (default: you, or everyone with -p, 7 days)
 # -Uthpala Herath
 
 info() {
@@ -48,14 +48,26 @@ case "${1:-}" in
 esac
 
 self=$(realpath "$0")
-sacct -u "${1:-$USER}" -S "now-${2:-7}days" -X -n -P --delimiter=$'\037' -o End,JobID,JobName,Partition,State,Elapsed |
+user='' part='' days=7
+while (($#)); do
+  case "$1" in
+    -p|--partition) part=${2:?"-p needs a partition"}; shift 2 ;;
+    -*) echo "unknown option: $1" >&2; exit 1 ;;
+    [0-9]*) days=$1; shift ;;
+    *) user=$1; shift ;;
+  esac
+done
+[[ -n $user || -n $part ]] || user=$USER
+
+if [[ -n $user ]]; then who=(-u "$user"); else who=(-a); fi
+sacct "${who[@]}" ${part:+-r "$part"} -S "now-${days}days" -X -n -P --delimiter=$'\037' -o End,JobID,JobName,Partition,State,Elapsed,User |
   sort -r |
   awk -F'\037' '
     $5 ~ /^(RUNNING|PENDING|REQUEUED|RESIZING|SUSPENDED)/ || $2 ~ /\[/ { next }
     {
       sub(/ by .*/, "", $5)
       c = $5 == "COMPLETED" ? 32 : $5 == "CANCELLED" ? 90 : $5 ~ /TIMEOUT|PREEMPTED|DEADLINE/ ? 33 : 31
-      printf "%-14s \033[%dm%-13s\033[0m %-16.16s %-30.30s %11s  %s\n", $2, c, $5, $4, $3, $6, substr($1, 6, 11)
+      printf "%-14s \033[%dm%-13s\033[0m %-16.16s %-12.12s %-24.24s %11s  %s\n", $2, c, $5, $4, $7, $3, $6, substr($1, 6, 11)
     }' |
   fzf --ansi --no-sort --header 'enter: stdout | ctrl-e: stderr' \
       --preview "'$self' --info {1}" --preview-window 'down,60%,wrap' \
