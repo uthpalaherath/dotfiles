@@ -14,7 +14,7 @@ import os
 import sys
 
 sys.path.append(os.path.expanduser("~/dotfiles/slurm/utilities"))
-import gpu_monitor  # noqa: E402
+import gpu_monitor
 
 GET_EMAIL = os.path.expanduser("~/dotfiles/slurm/ncshare/get_email_address.sh")
 
@@ -161,7 +161,7 @@ CFG = {
     "from_addr": "info@ncshare.org",
     "cc": ["uthpala.herath@duke.edu", "info@ncshare.org"],
     "help_email": "info@ncshare.org",
-    "signature": "NCShare",
+    "signature": "NCShare Team",
     "out_dir": "/data/admin/reports/h200-monitor",
 }
 
