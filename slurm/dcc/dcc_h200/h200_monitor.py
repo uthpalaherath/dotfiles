@@ -18,10 +18,11 @@ import gpu_monitor  # noqa: E402
 
 GET_EMAIL = os.path.expanduser("~/dotfiles/slurm/dcc/get_email_address.sh")
 
-# One H200 node is 192 CPUs, ~2 TB RAM and 8 GPUs, so a fair share per GPU
-# is 24 CPUs and ~250 GB. Jobs well above that strand GPUs on the node.
+# One H200 node has 192 CPUs, 1,920 GB of usable memory and 8 GPUs, so a fair
+# share per GPU is 24 CPUs and 240 GB. The H200 partitions cap memory at 10 GB
+# per CPU, so a large --mem also raises the CPU count. Flag at 1.5x the share.
 CPU_PER_GPU_MAX = 36
-MEM_PER_GPU_MAX_GB = 375
+MEM_PER_GPU_MAX_GB = 360
 
 
 def get_emails(users):
@@ -88,13 +89,14 @@ ADVICE = {
     ),
     "oversized": (
         "CPU or memory requests above the per-GPU share",
-        f"An H200 node has 24 CPUs and about 250 GB of memory per GPU. These "
+        f"An H200 node has 24 CPUs and about 240 GB of memory per GPU. These "
         f"jobs requested more than {CPU_PER_GPU_MAX} CPUs or {MEM_PER_GPU_MAX_GB} GB "
         f"per GPU, which can leave the node's other GPUs without enough CPUs or "
-        f"memory to run. If your jobs need this much, no change is needed. "
-        f"Otherwise, check their use with `seff <jobid>` and request that plus "
-        f"some headroom. The peak memory each job used is shown below where "
-        f"Slurm recorded it.",
+        f"memory to run. The H200 partitions allow 10 GB per CPU, so a large "
+        f"--mem also raises the CPU count. If your jobs need this much, no "
+        f"change is needed. Otherwise, check their use with `seff <jobid>` and "
+        f"request that plus some headroom. The peak memory each job used is "
+        f"shown below where Slurm recorded it.",
         "request-what-your-job-uses",
     ),
     "no_gpu": (
