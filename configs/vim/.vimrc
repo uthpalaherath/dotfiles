@@ -194,10 +194,6 @@ autocmd vimrc FileType yaml setlocal ts=2 sts=2 sw=2 expandtab
 let fortran_free_source=1
 let fortran_do_enddo=1
 let fortran_more_precise=1
-let g:WebDevIconsUnicodeDecorateFileNodesExtensionSymbols = get(g:, 'WebDevIconsUnicodeDecorateFileNodesExtensionSymbols', {})
-for s:ext in ['f', 'for', 'f77', 'f90', 'f95', 'f03', 'f08']
-  let g:WebDevIconsUnicodeDecorateFileNodesExtensionSymbols[s:ext] = "\U000F121A"
-endfor
 
 " Change current working directory to file dir (set g:my_auto_lcd = 1 to enable)
 let g:my_auto_lcd = get(g:, 'my_auto_lcd', 0)
@@ -515,8 +511,6 @@ autocmd vimrc BufWritePre * call s:TrimWhitespace()
 "   texlab, chktex        LaTeX server and lint
 "   latexindent           LaTeX format
 let g:coc_disable_startup_warning = 1
-let g:coc_status_error_sign = "\uf467 "
-let g:coc_status_warning_sign = "\uf421 "
 let g:coc_global_extensions = ['coc-clangd', 'coc-pyright', 'coc-markdownlint', 'coc-sh',
       \ 'coc-diagnostic', 'coc-json', 'coc-texlab']
 
