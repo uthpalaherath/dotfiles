@@ -43,7 +43,7 @@ ADVICE = {
         "combine-short-tasks-into-one-job",
     ),
     "preempting_short": (
-        "Short h200-hp or h200-shared jobs that preempted scavenger jobs",
+        "Short h200-hp or h200-shared jobs that preempted scavenger-h200 jobs",
         "Each start on h200-hp or h200-shared can preempt a scavenger-h200 job, "
         "which loses its work since the last checkpoint. Combine short tasks "
         "into fewer, longer jobs, or run short interruptible work on "
@@ -65,7 +65,7 @@ ADVICE = {
         "fix-failures-before-resubmitting",
     ),
     "restarts": (
-        "Scavenger jobs requeued repeatedly without finishing",
+        "scavenger-h200 jobs requeued repeatedly without finishing",
         "A preempted scavenger-h200 job restarts its batch script from the "
         "beginning. Save checkpoints and load the latest one at startup, then "
         "test it with `scontrol requeue <jobid>`. If the job can't checkpoint, "
@@ -128,7 +128,7 @@ CFG = {
     "partitions": ["scavenger-h200", "h200-shared", "h200-hp"],
     "high_prio": {"h200-shared", "h200-hp"},
     "preemptible": "scavenger-h200",
-    "preemptible_label": "scavenger",
+    "preemptible_label": "scavenger-h200",
     "cpu_per_gpu_max": CPU_PER_GPU_MAX,
     "mem_per_gpu_max_gb": MEM_PER_GPU_MAX_GB,
     "thresholds": {},

@@ -234,13 +234,16 @@ def uid_of(user, cache={}):
     return cache[user]
 
 
+EV_HEADER = f"{'JobID':<16} {'Partition':<15} {'State':<13} {'Last run':>8} {'Limit':>8}"
+
+
 def ev(r, extra=""):
     """One evidence line for a job."""
     mins = r["elapsed"] / 60
     lim = f"{r['limit_min']}m" if r["limit_min"] is not None else "?"
     return (
         f"{r['JobID']:<16} {r['Partition']:<15} {r['state']:<13} "
-        f"ran {mins:7.1f}m / limit {lim:>6}  {extra}"
+        f"{mins:7.1f}m {lim:>8}  {extra}"
     ).rstrip()
 
 
@@ -253,6 +256,10 @@ def session_name(r):
     if name in SHELL_NAMES:
         return "srun shell"
     return None
+
+
+def count(n, noun):
+    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
 
 
 def one_per_job(rows):
@@ -422,7 +429,7 @@ def analyze(jobs, now, cfg):
             flag(
                 user,
                 "no_gpu",
-                f"{len(nogpu)} jobs ran on H200 nodes without a GPU",
+                f"{count(len(nogpu), 'job')} ran on H200 nodes without a GPU",
                 nogpu,
                 lambda r: f"{r['cpus']} cpu, {r['mem_gb']:.0f}G",
             )
@@ -442,7 +449,7 @@ def analyze(jobs, now, cfg):
             flag(
                 user,
                 "idle_sessions",
-                f"{len(idle)} interactive sessions held {idle_gpu_h:.0f} GPU-hours "
+                f"{count(len(idle), 'interactive session')} held {idle_gpu_h:.0f} GPU-hours "
                 f"with no GPU utilization or GPU memory use recorded",
                 idle,
                 lambda r: f"{session_name(r)}, {r['gpus']} gpu"
@@ -454,9 +461,10 @@ def analyze(jobs, now, cfg):
             )
 
     # Restarts of preemptible jobs: -D keeps one row per attempt of a requeued job.
+    # Interactive sessions are left out, since the checkpoint advice doesn't fit them.
     attempts = collections.defaultdict(list)
     for r in jobs:
-        if r["Partition"] == cfg["preemptible"]:
+        if r["Partition"] == cfg["preemptible"] and not session_name(r):
             attempts[r["JobIDRaw"]].append(r)
     restart_hits = collections.defaultdict(list)
     for jid, rs in attempts.items():
@@ -473,7 +481,7 @@ def analyze(jobs, now, cfg):
         flag(
             user,
             "restarts",
-            f"{len(hits)} {label} job(s) restarted {T['restart_min']}+ times without "
+            f"{count(len(hits), label + ' job')} restarted {T['restart_min']}+ times without "
             f"completing",
             hits,
             lambda r: f"{r['_attempts']} attempts, {r['_gpu_h']:.1f} GPU-hours",
@@ -511,8 +519,8 @@ def analyze(jobs, now, cfg):
             flag(
                 user,
                 "preempting_short",
-                f"{len(d)} high-priority jobs under 5 minutes preempted {n_victims} "
-                f"{label} jobs",
+                f"{count(len(d), 'high-priority job')} under 5 minutes preempted "
+                f"{count(n_victims, label + ' job')}",
                 list(d.values()),
                 lambda r: f"requested {r['gpus']} gpu, preempted {r['_victims']}",
             )
@@ -544,7 +552,11 @@ def render_user(user, pats, start, now, cfg):
             "",
         ]
         more = f" (showing {len(evidence)} of {total})" if total > len(evidence) else ""
-        lines += [f"   Example jobs{more}:"] + [f"     {e}" for e in evidence] + [""]
+        header = EV_HEADER
+        if any(len(e) > len(EV_HEADER) for e in evidence):
+            header += "  Details"
+        lines += [f"   Example jobs{more}:", f"     {header}"]
+        lines += [f"     {e}" for e in evidence] + [""]
     lines += [
         "Apart from CPU-only jobs, we flag a pattern only when it repeats. The "
         f"criteria for each are listed at {url}#usage-monitoring",

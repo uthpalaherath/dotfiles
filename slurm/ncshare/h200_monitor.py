@@ -137,7 +137,7 @@ CFG = {
     "partitions": ["gpu", "interactive-gpu", "gpu-hp"],
     "high_prio": {"interactive-gpu", "gpu-hp"},
     "preemptible": "gpu",
-    "preemptible_label": "gpu-partition",
+    "preemptible_label": "gpu",
     "cpu_per_gpu_max": CPU_PER_GPU_MAX,
     "mem_per_gpu_max_gb": MEM_PER_GPU_MAX_GB,
     # Calibrated on NCShare data from Dec 2026 to flag about 1-4 users per
